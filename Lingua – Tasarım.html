@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lingua – Tasarım</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f6;--sf:#fff;--ink:#0b1b2b;--mut:#7a8794;--ln:#e3e9ef;--ac:#f2a900;--ok:#1f9d6b;--oks:#146c49;--pri:#12395c;--b1:#2b4d8f;--b1s:#1b3366;--b2:#2fb36f;--b2s:#1f8350;--tint:90%;--tl:#e8f0f9;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a141f;--sf:#13222f;--ink:#e8eef4;--mut:#8fa1b3;--ln:#243545;--pri:#5aa2d6;--b1:#3b66b8;--b1s:#243f73;--tint:24%;--tl:#1b2f42;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a141f;--sf:#13222f;--ink:#e8eef4;--mut:#8fa1b3;--ln:#243545;--pri:#5aa2d6;--b1:#3b66b8;--b1s:#243f73;--tint:24%;--tl:#1b2f42;color-scheme:dark}
+*{box-sizing:border-box}html{height:100%}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.4}
+main{max-width:560px;margin:0 auto;padding:14px 16px 170px}
+button,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.pill{display:flex;align-items:center;gap:6px;background:var(--sf);border:1px solid var(--ln);border-radius:999px;padding:8px 14px;font-weight:800;font-size:17px}
+.pill select{border:0;background:transparent;font-weight:800;font-size:17px;padding:0;max-width:130px}
+.pill b{font-size:20px}
+.t3{display:flex;align-items:center;gap:14px;width:100%;padding:18px;border:0;border-radius:20px;color:#fff;font-weight:800;font-size:19px;text-align:left;margin-bottom:14px;transition:transform .08s,box-shadow .08s}
+.t3 .ico{width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:26px}
+.t3 .n{margin-left:auto;background:rgba(0,0,0,.25);border-radius:12px;padding:6px 12px;font-size:17px}
+.t3.a{background:var(--b1);box-shadow:0 6px 0 var(--b1s)}.t3.b{background:var(--b2);box-shadow:0 6px 0 var(--b2s)}
+.t3:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.3)}
+.row{display:flex;align-items:center;gap:14px;background:var(--sf);border-radius:18px;padding:16px;width:100%;border:0;text-align:left;margin-bottom:10px}
+.ib{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:26px;flex:none;background:hsl(var(--h,210) 70% var(--tint))}
+.row .tx{flex:1;min-width:0}.row b{display:block;font-size:19px}.row small{color:var(--mut);font-weight:700;font-size:15px}
+.row .go{color:var(--pri);font-size:22px;font-weight:800}.row.lock{opacity:.8}
+h2{text-align:center;font-size:30px;font-weight:800;letter-spacing:-.02em;margin:30px 0 14px}
+h3{font-size:24px;font-weight:800;margin:6px 0 14px}
+.card{background:var(--sf);border-radius:22px;padding:18px}
+.st{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;padding-bottom:14px;border-bottom:1px solid var(--ln)}
+.st>div+div{border-left:1px solid var(--ln)}
+.st .ib{margin:0 auto 6px}.st b{display:block;font-size:34px;font-weight:800;line-height:1.1}.st span{color:var(--mut);font-weight:700;font-size:15px}
+.wk{display:flex;justify-content:space-between;align-items:center;margin:14px 0 8px;font-weight:800;font-size:19px}
+.wk button{background:none;border:0;font-size:24px;color:var(--pri);font-weight:800;padding:4px 12px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:2px}
+.days .h{color:var(--mut);font-weight:700;font-size:14px;margin-bottom:6px}
+.d{width:42px;height:42px;margin:0 auto;border-radius:50%;border:2px solid transparent;background:none;font-weight:800;font-size:18px;position:relative}
+.d.t{border-color:var(--pri);color:var(--pri)}.d.on{background:var(--ok);color:#fff}
+.d:disabled{cursor:default;opacity:1}
+.info{display:flex;gap:10px;color:var(--mut);font-weight:700;font-size:14px;margin-top:12px}
+.prog{height:10px;background:var(--ln);border-radius:10px;overflow:hidden;margin-top:6px}.prog i{display:block;height:100%;background:var(--ok);border-radius:10px;transition:width .4s}
+.row .hd{display:flex;justify-content:space-between;align-items:center}
+.goal{position:fixed;left:0;right:0;bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--tl);border-top:1px solid var(--ln);border-bottom:1px solid var(--ln);padding:12px 16px}
+.goal>div{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.goal .tx{flex:1}.goal b{font-size:16px}.goal .ib{width:44px;height:44px;border-radius:50%}
+.chip{background:var(--ln);border-radius:12px;padding:8px 14px;font-weight:800;color:var(--pri)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);display:flex;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));justify-content:center;z-index:5}
+nav>div{display:flex;width:100%;max-width:560px}
+nav button{flex:1;background:none;border:0;padding:6px 2px;font-weight:800;font-size:15px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button span{font-size:26px;filter:grayscale(1);opacity:.7}
+nav button[aria-current="page"]{color:var(--pri)}nav button[aria-current="page"] span{filter:none;opacity:1}
+.empty{text-align:center;padding:40px 16px}.empty .ib{width:88px;height:88px;font-size:44px;margin:0 auto 16px;border-radius:24px}
+.empty p{color:var(--mut);font-weight:600;max-width:320px;margin:8px auto 0}
+.back{background:var(--sf);border:1px solid var(--ln);border-radius:999px;padding:8px 16px;font-weight:800;margin-bottom:14px}
+.opt{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 18px}.opt button{background:var(--sf);border:1.5px solid var(--ln);border-radius:12px;padding:10px 16px;font-weight:800}
+.opt button[aria-pressed="true"]{background:var(--b1);border-color:var(--b1);color:#fff}
+.lv{display:flex;gap:8px;margin-bottom:12px}.lv button{flex:1;padding:10px 4px;border-radius:14px;border:1.5px solid var(--ln);background:var(--sf);font-weight:800;font-size:18px}.lv small{display:block;color:var(--mut);font-size:12px}.lv button[aria-selected="true"]{background:var(--b1);border-color:var(--b1);color:#fff}.lv button[aria-selected="true"] small{color:#dbe6ff}
+.ck{width:40px;height:40px;border-radius:50%;border:2px solid var(--ln);background:none;color:transparent;font-weight:800;font-size:18px;flex:none}.ck.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.ic{width:42px;height:42px;border-radius:50%;border:1.5px solid var(--ln);background:var(--bg);flex:none;font-size:18px}
+.pbar{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));max-width:528px;margin:0 auto;z-index:4}.pbar .t3{margin:0}
+.fc{background:var(--sf);border:2px solid var(--ln);border-radius:26px;min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;touch-action:pan-y;user-select:none;-webkit-user-select:none;margin:10px 0;cursor:grab;transition:transform .15s}.fw{font-size:38px;font-weight:800;letter-spacing:-.02em;overflow-wrap:anywhere}.fc small{color:var(--mut);font-weight:700;margin-top:10px}
+.mt{display:flex;justify-content:space-between;color:var(--mut);font-weight:700}.row2{display:flex;gap:10px;align-items:center}.row2 .t3{margin:0;padding:14px;font-size:17px;justify-content:center;flex:1}.t3.no{background:#d64550;box-shadow:0 6px 0 #9b2a33}.t3.yes{background:var(--b2);box-shadow:0 6px 0 var(--b2s)}.t3:disabled{opacity:.5}
+.cth{display:flex;justify-content:space-between;align-items:center}
+.msgs{display:flex;flex-direction:column;gap:12px;padding-bottom:70px;min-height:200px}
+.bu{align-self:flex-end;background:var(--b1);color:#fff;padding:12px 16px;border-radius:20px 20px 4px 20px;max-width:85%;font-weight:600;overflow-wrap:anywhere}
+.ba{align-self:flex-start;background:var(--sf);border:1px solid var(--ln);padding:14px 16px;border-radius:20px 20px 20px 4px;max-width:92%}
+.bt{font-size:19px;font-weight:700;overflow-wrap:anywhere}.bb{display:flex;gap:8px;align-items:center;margin-top:8px}
+.lk{background:none;border:0;color:var(--pri);font-weight:800;padding:6px 8px}
+.bs{color:var(--mut);margin-top:6px;font-weight:600}
+.bf{margin-top:10px;background:rgba(242,169,0,.2);border-radius:12px;padding:10px 12px;font-weight:600;font-size:15px}
+.msgs.v{padding-bottom:190px}.bf{align-self:flex-end;max-width:92%}.okb{align-self:flex-end;color:var(--ok);font-weight:800;font-size:14px}
+.bf .er{margin-top:8px;font-weight:700}.bf small{font-weight:600;color:var(--mut)}.ic.mini{width:30px;height:30px;font-size:14px;vertical-align:middle}
+.vp{position:fixed;left:0;right:0;bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--tl);border-top:1px solid var(--ln);padding:12px 16px 14px;text-align:center;z-index:4}
+.vs{font-weight:800;color:var(--mut);margin-bottom:8px}
+.vbtn{width:76px;height:76px;border-radius:50%;border:0;background:var(--b1);color:#fff;font-size:32px;box-shadow:0 5px 0 var(--b1s)}.vbtn.on{background:#d64550;box-shadow:0 5px 0 #9b2a33;animation:pl 1.2s infinite}
+@keyframes pl{50%{transform:scale(1.07)}}
+.errm{color:#d64550;font-weight:700;text-align:center}
+.cin{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));max-width:528px;margin:0 auto;display:flex;gap:8px;z-index:4;background:var(--bg);padding:8px 0}
+.cin input{flex:1;min-width:0;padding:12px 14px;border-radius:14px;border:1.5px solid var(--ln);background:var(--sf);font-size:16px;color:var(--ink)}
+.ic.send{background:var(--b1);color:#fff;border-color:var(--b1)}
+.ses{position:fixed;inset:0;z-index:30;background:var(--bg);color:var(--ink);overflow:auto;padding:env(safe-area-inset-top,0px) 16px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column}
+.ses>*{width:100%;max-width:560px;margin-left:auto;margin-right:auto}.ses.blue{background:var(--b1);color:#fff}
+.sh{display:flex;align-items:center;gap:12px;padding:12px 0}.sx{background:none;border:0;color:inherit;font-size:24px;font-weight:800;padding:6px 10px}
+.spb{flex:1;height:12px;border-radius:12px;background:var(--ln);overflow:hidden}.spb i{display:block;height:100%;background:var(--b1);border-radius:12px;transition:width .3s}.spc{font-weight:800;min-width:44px;text-align:right}
+.art{position:relative;border-radius:22px;min-height:220px;display:grid;place-items:center;background:hsl(var(--h) 70% var(--tint));overflow:hidden;margin-bottom:10px}
+.ae{font-size:110px;line-height:1.1}.at{font-size:32px;font-weight:800;padding:20px;text-align:center;overflow-wrap:anywhere}.at.big{font-size:42px}
+.lbl{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.5);color:#fff;border-radius:10px;padding:4px 12px;font-weight:800;white-space:nowrap}
+.wc{background:var(--sf);color:var(--ink);border-radius:26px;padding:22px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;margin:8px 0 14px}
+.w1{font-size:38px;font-weight:800;letter-spacing:-.02em;overflow-wrap:anywhere}.w2{font-size:24px;font-weight:800}
+.ring{width:150px;height:150px;margin:6px auto}.pt{text-align:center;font-weight:800;opacity:.9}
+.kn{width:100%;padding:14px;border-radius:14px;border:0;background:var(--ln);color:var(--mut);font-weight:800;font-size:16px}
+.pn{display:flex;justify-content:space-between;align-items:center;margin-top:auto}
+.sc{background:var(--sf);color:var(--ink);border:1.5px solid var(--ln);border-radius:26px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px;min-height:340px;justify-content:center;margin-bottom:10px}.sc .art{width:100%}
+.yl{background:#fde93a;color:#222;width:100%;border-radius:20px;padding:50px 16px}
+.qt{text-align:center;color:var(--mut);font-weight:800}.qs{display:grid;gap:10px;margin-top:10px}.cnts{display:grid;gap:10px;width:100%}
+.qo{padding:16px;border-radius:14px;border:1.5px solid var(--ln);background:var(--sf);color:var(--ink);font-size:20px;font-weight:800}
+.qo.ok,.pic.ok{background:var(--ok);border-color:var(--ok);color:#fff}.qo.bad,.pic.bad{background:#d64550;border-color:#d64550;color:#fff}
+.pics{display:grid;gap:12px;margin-top:10px}.pic{border-radius:24px;border:4px solid transparent;padding:0;background:none}.pic .art{margin:0;min-height:170px}.ic.big2{width:72px;height:72px;font-size:30px;background:var(--b1);color:#fff;border:0}
+.slots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:14px 0}.slot{min-width:26px;height:40px;border-bottom:4px solid var(--ink);font-size:28px;font-weight:800;text-align:center}.slot.sp{border:0;min-width:14px}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.tile{min-width:52px;height:58px;border-radius:14px;background:var(--sf);color:var(--ink);border:1.5px solid var(--ln);font-size:26px;font-weight:800;position:relative;box-shadow:0 3px 0 var(--ln)}.tile:disabled{opacity:.35}.tile sup{position:absolute;top:-6px;right:-6px;background:var(--ln);border-radius:10px;font-size:13px;padding:1px 6px}
+.ctl{display:flex;gap:10px;align-items:center;margin-top:auto;padding-top:16px}.ctl .ic{width:52px;height:52px}.ctl .atla{margin-left:auto;background:var(--tl);border:0;border-radius:14px;padding:14px 22px;font-weight:800;color:var(--pri)}
+.srch{width:100%;padding:12px;border-radius:12px;border:1.5px solid var(--ln);background:var(--sf);color:var(--ink);font-size:16px;margin:4px 0 12px}.cj{margin-bottom:12px}.cl{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-top:1px solid var(--ln);font-size:18px;font-weight:700}
+.ses.med{background:linear-gradient(#070b24,#1a1f4f 50%,#43304a 78%,#0b1020);color:#fff}.mw{text-align:center;margin:auto 0}.w1.y{color:#ffc800;font-size:46px}.w1.p{color:#c3b5ff}.ml{border:0;border-top:3px solid #b3a3ff;margin:14px 0}
+.amb{align-self:center;background:rgba(255,255,255,.12);border-radius:30px;padding:14px 26px;text-align:center;margin-bottom:16px}.amb small{display:block;opacity:.7}.ctl2{display:flex;gap:16px;justify-content:center;margin:16px 0}.ic.mic{background:#d64550;color:#fff;border:0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="goal" class="goal" hidden></div>
+<nav aria-label="Ana menü"><div id="nav"></div></nav>
+<script>
+const LG={it:["🇮🇹","İtalyanca"],de:["🇩🇪","Almanca"],en:["🇬🇧","İngilizce"]};
+const TOP=[["Fiiller","🏃",220],["Sıfatlar","✨",28],["İnsanlar","👥",270],["Beslenme","🍎",0],["Sağlık","❤️",170],["Eğitim","🎓",45],["Ev","🏠",235],["İş","💼",150],["Moda","👕",330],["Hobi","🎨",190],["Doğa","🍃",100],["Hayvanlar","🐾",350],["Seyahat","✈️",200],["Adalet","⚖️",260],["Zanaat","🔨",35]];
+const MODES=[["Meditasyon","🪷",280],["Slayt Gösterisi","🗂️",120],["Dinleme","🎧",210],["Telaffuz","🎤",340],["Ses Kayıt","🎙️",300],["Yazma","✏️",35],["Görsel Testi","🖼️",215],["Çeviri Testi","🔤",40],["Ters Çeviri","🔁",275]];
+const MON=["Oca","Şub","Mar","Nis","May","Haz","Tem","Ağu","Eyl","Eki","Kas","Ara"];
+const KEY="lingua-shell-v1";
+let S={lang:"it",days:[],goal:5,secs:{},words:{},vk:{},cnt:10,pl:"all",clv:"A1",auto:true,ld:{},hard:{},psrc:"today",pn:10};
+try{const r=localStorage.getItem(KEY);if(r)Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{for(const k in S.vk){if(S.vk[k]){if(!S.ld[k])S.ld[k]=TD}else if(S.ld[k])delete S.ld[k]}localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let tab="learn",view=null,wo=0;
+const fmt=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const now=new Date(),TD=fmt(now);
+if(!S.days.includes(TD)){S.days.push(TD);S.days=S.days.slice(-400);save()}
+const W=()=>S.words[S.lang]||[];
+const streak=()=>{let n=0,d=new Date();while(S.days.includes(fmt(d))){n++;d.setDate(d.getDate()-1)}return n};
+const part=()=>{let n=0,d=new Date();for(let i=0;i<30;i++){if(S.days.includes(fmt(d)))n++;d.setDate(d.getDate()-1)}return Math.round(n/30*100)};
+const $=id=>document.getElementById(id);
+const V={
+A1:"essere|olmak;avere|sahip olmak;fare|yapmak;andare|gitmek;venire|gelmek;stare|kalmak/olmak;dire|söylemek;vedere|görmek;sapere|bilmek;potere|-ebilmek;volere|istemek;dovere|zorunda olmak;mangiare|yemek;bere|içmek;dormire|uyumak;parlare|konuşmak;chiamare|aramak/çağırmak;chiamarsi|adı ... olmak;abitare|oturmak;lavorare|çalışmak;studiare|ders çalışmak;imparare|öğrenmek;capire|anlamak;leggere|okumak;scrivere|yazmak;ascoltare|dinlemek;guardare|bakmak;comprare|satın almak;pagare|ödemek;prendere|almak;dare|vermek;trovare|bulmak;cercare|aramak;aprire|açmak;chiudere|kapatmak;cominciare|başlamak;finire|bitirmek;amare|sevmek;piacere|hoşlanmak;cucinare|yemek pişirmek;uscire|çıkmak;entrare|girmek;tornare|dönmek;partire|yola çıkmak;arrivare|varmak;aspettare|beklemek;rispondere|cevap vermek;chiedere|sormak;vivere|yaşamak;correre|koşmak;camminare|yürümek;sedersi|oturmak;alzarsi|kalkmak;svegliarsi|uyanmak;lavarsi|yıkanmak;vestirsi|giyinmek;giocare|oynamak;cantare|şarkı söylemek;ballare|dans etmek;viaggiare|seyahat etmek;usare|kullanmak;mettere|koymak;portare|getirmek/taşımak;ricordare|hatırlamak;pensare|düşünmek;sentire|duymak;telefonare|telefon etmek;incontrare|karşılaşmak;conoscere|tanımak;restare|kalmak",
+A2:"nascere|doğmak;morire|ölmek;crescere|büyümek;cambiare|değiştirmek;credere|inanmak;sperare|ummak;decidere|karar vermek;scegliere|seçmek;preferire|tercih etmek;provare|denemek;ricevere|almak/kabul etmek;mandare|göndermek;spedire|postalamak;spiegare|açıklamak;ripetere|tekrarlamak;dimenticare|unutmak;perdere|kaybetmek;vincere|kazanmak;spendere|harcamak;costare|mal olmak;vendere|satmak;affittare|kiralamak;riparare|onarmak;pulire|temizlemek;lavare|yıkamak;stirare|ütülemek;preparare|hazırlamak;invitare|davet etmek;offrire|ikram etmek;accettare|kabul etmek;salire|çıkmak;scendere|inmek;cadere|düşmek;guidare|araba sürmek;fermare|durdurmak;prenotare|rezervasyon yapmak;aiutare|yardım etmek;bisognare|gerekmek;piovere|yağmur yağmak;nevicare|kar yağmak;ridere|gülmek;piangere|ağlamak;sognare|rüya görmek;riposare|dinlenmek;divertirsi|eğlenmek;sentirsi|hissetmek;sposarsi|evlenmek;incontrarsi|buluşmak;trasferirsi|taşınmak;ammalarsi|hastalanmak;curare|tedavi etmek;guarire|iyileşmek;fumare|sigara içmek;smettere|bırakmak;continuare|devam etmek;ritornare|geri dönmek;passare|geçmek;durare|sürmek;servire|işe yaramak;succedere|meydana gelmek;sembrare|görünmek;mancare|eksik olmak;rimanere|kalmak;diventare|olmak/dönüşmek",
+B1:"ottenere|elde etmek;raggiungere|ulaşmak;realizzare|gerçekleştirmek;organizzare|düzenlemek;partecipare|katılmak;confrontare|karşılaştırmak;consigliare|tavsiye etmek;suggerire|önermek;proporre|teklif etmek;permettere|izin vermek;vietare|yasaklamak;obbligare|zorlamak;evitare|kaçınmak;rischiare|riske girmek;sostenere|desteklemek;dimostrare|kanıtlamak;osservare|gözlemlemek;notare|fark etmek;accorgersi|farkına varmak;lamentarsi|şikayet etmek;arrabbiarsi|kızmak;preoccuparsi|endişelenmek;annoiarsi|sıkılmak;abituarsi|alışmak;ricordarsi|hatırlamak;occuparsi|ilgilenmek;interessarsi|ilgi duymak;innamorarsi|aşık olmak;separarsi|ayrılmak;litigare|kavga etmek;scusarsi|özür dilemek;ringraziare|teşekkür etmek;salutare|selamlamak;presentare|tanıtmak;riconoscere|tanımak/fark etmek;apparire|ortaya çıkmak;scomparire|kaybolmak;avvenire|meydana gelmek;accadere|olmak/vuku bulmak;riuscire|başarmak;fallire|başarısız olmak;sbagliare|hata yapmak;correggere|düzeltmek;migliorare|iyileştirmek;peggiorare|kötüleşmek;aumentare|artmak/artırmak;diminuire|azalmak;costruire|inşa etmek;distruggere|yıkmak;produrre|üretmek;consumare|tüketmek;risparmiare|tasarruf etmek;prestare|ödünç vermek;restituire|iade etmek;sostituire|yerine koymak;controllare|kontrol etmek;verificare|doğrulamak;risolvere|çözmek;discutere|tartışmak;descrivere|tanımlamak;raccontare|anlatmak;segnalare|bildirmek;denunciare|ihbar etmek",
+B2:"affrontare|yüzleşmek/ele almak;ammettere|kabul etmek/itiraf etmek;approfondire|derinlemesine incelemek;assumere|işe almak/üstlenmek;attribuire|atfetmek;auspicare|ummak/dilemek;contestare|itiraz etmek;convincere|ikna etmek;deludere|hayal kırıklığına uğratmak;derivare|türemek;destinare|ayırmak/tahsis etmek;dedurre|sonuç çıkarmak;eludere|atlatmak;emergere|ortaya çıkmak;esaurire|tüketmek;esigere|talep etmek;esitare|tereddüt etmek;fornire|sağlamak;garantire|garanti etmek;gestire|yönetmek;impedire|engellemek;imporre|dayatmak;incaricare|görevlendirmek;indicare|belirtmek;influenzare|etkilemek;ingannare|aldatmak;insistere|ısrar etmek;intendere|kastetmek;interrompere|kesmek;investire|yatırım yapmak;limitare|sınırlamak;mantenere|sürdürmek;negoziare|müzakere etmek;opporsi|karşı çıkmak;ostacolare|engel olmak;perseguire|peşinden gitmek;pretendere|talep etmek/iddia etmek;promuovere|teşvik etmek;provocare|kışkırtmak;rassegnarsi|boyun eğmek;rinunciare|vazgeçmek;rinviare|ertelemek;ritenere|saymak/düşünmek;rivelare|ifşa etmek;rivolgersi|başvurmak;sfruttare|yararlanmak/sömürmek;smentire|yalanlamak;sottolineare|vurgulamak;sottovalutare|hafife almak;stabilire|belirlemek;svolgere|yürütmek;trascurare|ihmal etmek;trattare|ele almak;valutare|değerlendirmek;verificarsi|gerçekleşmek;violare|ihlal etmek;adempiere|yerine getirmek;accertare|doğrulamak;attuare|uygulamak;conseguire|elde etmek;destare|uyandırmak;disporre|düzenlemek/emretmek;eseguire|icra etmek;fronteggiare|karşı koymak;subire|maruz kalmak;tutelare|korumak;sollecitare|acele ettirmek"
+};
+V.A1+=";nuotare|yüzmek;disegnare|çizmek;saltare|zıplamak;volare|uçmak;spegnere|kapatmak;accendere|açmak/yakmak;tagliare|kesmek;scaldare|ısıtmak;bollire|kaynamak;friggere|kızartmak;mescolare|karıştırmak;versare|dökmek;riempire|doldurmak;svuotare|boşaltmak;rompere|kırmak;tirare|çekmek;spingere|itmek;lasciare|bırakmak;tenere|tutmak;toccare|dokunmak;mostrare|göstermek;gridare|bağırmak;sorridere|gülümsemek;baciare|öpmek;abbracciare|kucaklamak;regalare|hediye etmek;festeggiare|kutlamak;pranzare|öğle yemeği yemek;cenare|akşam yemeği yemek;pesare|tartmak;misurare|ölçmek;contare|saymak;ordinare|sipariş vermek;sciare|kayak yapmak;pescare|balık tutmak;fotografare|fotoğraf çekmek;nascondere|saklamak;battere|vurmak;sbadigliare|esnemek";
+V.A2+=";attraversare|karşıya geçmek;seguire|takip etmek;girare|dönmek;fermarsi|durmak;trovarsi|bulunmak;allenarsi|antrenman yapmak;riscaldare|tekrar ısıtmak;raffreddare|soğutmak;asciugare|kurutmak;bagnarsi|ıslanmak;pettinarsi|taranmak;truccarsi|makyaj yapmak;radersi|tıraş olmak;spogliarsi|soyunmak;addormentarsi|uykuya dalmak;riposarsi|dinlenmek;rilassarsi|rahatlamak;sbrigarsi|acele etmek;togliere|çıkarmak;indossare|giymek;sistemare|düzenlemek;apparecchiare|sofra kurmak;sparecchiare|sofra toplamak;cuocere|pişirmek;assaggiare|tatmak;consegnare|teslim etmek;ritirare|teslim almak;domandare|sormak;informare|bilgilendirmek;avvisare|haber vermek;cancellare|silmek/iptal etmek;annullare|iptal etmek;modificare|değiştirmek;compilare|doldurmak/form doldurmak;firmare|imzalamak;timbrare|damgalamak;scaricare|indirmek;caricare|yüklemek;salvare|kaydetmek/kurtarmak;stampare|yazdırmak;cliccare|tıklamak;navigare|gezinmek;collegare|bağlamak;riattaccare|telefonu kapatmak;richiamare|geri aramak;visitare|ziyaret etmek;accompagnare|eşlik etmek;scherzare|şaka yapmak;mentire|yalan söylemek;promettere|söz vermek;giurare|yemin etmek;avvertire|uyarmak;dubitare|şüphe etmek;supporre|varsaymak;immaginare|hayal etmek;considerare|değerlendirmek;paragonare|karşılaştırmak;ammirare|hayran olmak;bastare|yetmek;dividere|bölmek;fidarsi|güvenmek;gettare|atmak;imbucare|posta kutusuna atmak;indovinare|tahmin etmek;obbedire|itaat etmek;pregare|dua etmek/rica etmek;raccogliere|toplamak;unire|birleştirmek;sottrarre|çıkarmak";
+V.B1+=";abbandonare|terk etmek;abolire|kaldırmak;accogliere|karşılamak;accusare|suçlamak;adattarsi|uyum sağlamak;agire|davranmak/harekete geçmek;aggiungere|eklemek;aggiornare|güncellemek;allontanare|uzaklaştırmak;amministrare|yönetmek;analizzare|analiz etmek;annunciare|duyurmak;applicare|uygulamak;approvare|onaylamak;arrestare|tutuklamak;assicurare|güvence vermek;assistere|izlemek/yardım etmek;attaccare|saldırmak/yapıştırmak;attirare|çekmek;avvicinarsi|yaklaşmak;calcolare|hesaplamak;calmare|yatıştırmak;capitare|rastlamak;causare|neden olmak;celebrare|kutlamak/anmak;collaborare|işbirliği yapmak;colpire|vurmak;commettere|işlemek;compiere|tamamlamak;completare|bitirmek;comporre|oluşturmak/bestelemek;comprendere|kapsamak;concludere|sonuçlandırmak;condividere|paylaşmak;condurre|yönlendirmek;confermare|doğrulamak;conservare|korumak;consistere|oluşmak;contenere|içermek;contribuire|katkıda bulunmak;convocare|toplantıya çağırmak;coprire|örtmek;creare|yaratmak;criticare|eleştirmek;danneggiare|zarar vermek;definire|tanımlamak;dedicare|adamak;depositare|yatırmak;dichiarare|beyan etmek;dipendere|bağlı olmak;distinguere|ayırt etmek;distribuire|dağıtmak;divorziare|boşanmak;eliminare|ortadan kaldırmak;escludere|dışlamak;esistere|var olmak;esprimere|ifade etmek;fidanzarsi|nişanlanmak;fissare|belirlemek/sabitlemek;formare|oluşturmak;frequentare|devam etmek;funzionare|çalışmak/işlemek;giudicare|yargılamak;godere|zevk almak;ignorare|görmezden gelmek;illustrare|açıklamak;impegnarsi|taahhüt etmek;incoraggiare|cesaretlendirmek;individuare|tespit etmek;informarsi|bilgi edinmek;iniziare|başlamak;inserire|eklemek;insegnare|öğretmek;intervenire|müdahale etmek;inventare|icat etmek;iscriversi|kaydolmak;istituire|kurmak;lanciare|fırlatmak;laurearsi|mezun olmak;legare|bağlamak;liberare|serbest bırakmak;meritare|hak etmek;minacciare|tehdit etmek;mirare|hedeflemek;nominare|atamak;occorrere|gerekmek;ospitare|ağırlamak;pubblicare|yayımlamak;punire|cezalandırmak;rappresentare|temsil etmek;reagire|tepki vermek;registrare|kaydetmek;regolare|düzenlemek;rendere|geri vermek/kılmak;resistere|dayanmak;respingere|geri çevirmek;rifiutare|reddetmek;rimpiangere|özlemle anmak;riassumere|özetlemek;richiedere|talep etmek;ridurre|azaltmak;rimuovere|kaldırmak;rinnovare|yenilemek;ripartire|yeniden yola çıkmak;riportare|geri getirmek;riprendere|sürdürmek;riscuotere|tahsil etmek;rispettare|saygı göstermek;ruotare|dönmek";
+V.B2+=";abrogare|yürürlükten kaldırmak;accantonare|kenara koymak;accertarsi|emin olmak;acquisire|edinmek;additare|işaret etmek;affidare|emanet etmek;affiancare|yanında yer almak;aggravare|ağırlaştırmak;agevolare|kolaylaştırmak;alimentare|beslemek;allegare|eklemek;alterare|değiştirmek;ammonire|uyarmak;ampliare|genişletmek;annettere|ilhak etmek;anticipare|önceden bildirmek;appellarsi|başvurmak;apprezzare|takdir etmek;approdare|ulaşmak;arginare|engellemek;argomentare|gerekçelendirmek;armonizzare|uyumlaştırmak;arricchire|zenginleştirmek;aspirare|özlem duymak;assecondare|uymak/destek vermek;assegnare|atamak;associare|ilişkilendirmek;assolvere|yerine getirmek;attenersi|uymak;attenuare|hafifletmek;avallare|onaylamak;avvalersi|yararlanmak;aggirare|dolanmak;bandire|duyurmak;basarsi|dayanmak;bilanciare|dengelemek;bloccare|engellemek;bocciare|reddetmek;caldeggiare|desteklemek;cogliere|yakalamak/kavramak;coincidere|çakışmak;collocare|yerleştirmek;commisurare|orantılamak;compensare|telafi etmek;competere|rekabet etmek;compromettere|tehlikeye atmak;concedere|tanımak/izin vermek;concepire|tasarlamak;conciliare|uzlaştırmak;condizionare|koşullandırmak;configurare|yapılandırmak;confutare|çürütmek;conformarsi|uymak;congedare|uğurlamak/işten çıkarmak;consolidare|pekiştirmek;contemplare|öngörmek;contrapporre|karşı koymak;contravvenire|aykırı davranmak;convalidare|onaylamak;convenire|uygun olmak;coordinare|koordine etmek;corrispondere|karşılık gelmek;cumulare|biriktirmek;decretare|karara bağlamak;delegare|yetki devretmek;delineare|ana hatlarıyla çizmek;deplorare|esef etmek;designare|belirlemek;detenere|elinde tutmak;deviare|saptırmak;differire|ertelemek;dimettersi|istifa etmek;dirimere|çözüme bağlamak;disattendere|boşa çıkarmak;discernere|ayırt etmek;disciplinare|düzenlemek;discostarsi|sapmak;dissuadere|caydırmak;divulgare|yaymak;documentare|belgelemek;dominare|egemen olmak;edificare|inşa etmek;elaborare|geliştirmek/işlemek;elargire|bağışlamak;elencare|sıralamak;eleggere|seçmek;emanare|yayımlamak;emendare|düzeltmek;enunciare|ifade etmek;equiparare|eşitlemek;erodere|aşındırmak;erogare|sağlamak/dağıtmak;escogitare|tasarlamak;esimere|muaf tutmak;esortare|teşvik etmek;espandere|genişletmek;esplicitare|açıkça belirtmek;esporre|sergilemek;estendere|yaymak;estinguere|söndürmek;estrarre|çıkarmak;fomentare|körüklemek;fondare|kurmak;fruire|yararlanmak;fungere|işlev görmek;gravare|yük olmak;identificare|tanımlamak;immedesimarsi|empati kurmak;impartire|vermek;impegnare|meşgul etmek;implicare|gerektirmek;imputare|suçlamak;inaugurare|açılış yapmak;incentivare|teşvik etmek;incidere|etkilemek;incorrere|maruz kalmak;indagare|soruşturmak;indurre|sevk etmek;infliggere|uygulamak;infrangere|çiğnemek";
+const VL={};for(const k in V)VL[k]=V[k].split(";").map(x=>x.split("|"));
+const allV=()=>Object.values(VL).flat();
+let vl="A1";
+function speak(t){try{const u=new SpeechSynthesisUtterance(t);u.lang="it-IT";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+const X={
+"Sıfatlar":"A1:grande|büyük;piccolo|küçük;bello|güzel;nuovo|yeni#A2:stanco|yorgun;felice|mutlu;pulito|temiz;difficile|zor#B1:affidabile|güvenilir;generoso|cömert;prudente|ihtiyatlı;pigro|tembel#B2:ambizioso|hırslı;ostinato|inatçı;scrupoloso|titiz;vago|belirsiz",
+"İnsanlar":"A1:uomo|erkek;donna|kadın;bambino|çocuk;amico|arkadaş#A2:vicino|komşu;ragazzo|genç;signora|bayan;straniero|yabancı#B1:coetaneo|yaşıt;conoscente|tanıdık;collega|iş arkadaşı;parente|akraba#B2:coniuge|eş;antenato|ata;sconosciuto|tanımadık kişi;connazionale|hemşehri",
+"Beslenme":"A1:pane|ekmek;acqua|su;latte|süt;pasta|makarna#A2:colazione|kahvaltı;formaggio|peynir;zucchero|şeker;olio|yağ#B1:ingredienti|malzemeler;dieta|diyet;sapore|tat;spezie|baharatlar#B2:alimentazione|beslenme;digiuno|oruç;conservante|koruyucu madde;intolleranza|intolerans",
+"Sağlık":"A1:medico|doktor;ospedale|hastane;febbre|ateş;dolore|ağrı#A2:ricetta|reçete;pastiglia|hap;raffreddore|nezle;visita|muayene#B1:sintomo|belirti;terapia|tedavi;ferita|yara;vaccino|aşı#B2:diagnosi|teşhis;intervento|ameliyat;allergia|alerji;guarigione|iyileşme",
+"Eğitim":"A1:scuola|okul;libro|kitap;quaderno|defter;penna|kalem#A2:lezione|ders;compito|ödev;esame|sınav;voto|not#B1:iscrizione|kayıt;laurea|diploma;borsa di studio|burs;corso|kurs#B2:ricerca|araştırma;tesi|tez;apprendimento|öğrenme;frequenza|devam",
+"Ev":"A1:casa|ev;camera|oda;cucina|mutfak;bagno|banyo#A2:scala|merdiven;balcone|balkon;lavandino|lavabo;armadio|dolap#B1:riscaldamento|ısıtma;affitto|kira;condominio|apartman;ascensore|asansör#B2:ristrutturazione|yenileme;caparra|depozito;inquilino|kiracı;proprietario|ev sahibi",
+"İş":"A1:lavoro|iş;ufficio|ofis;capo|patron;collega|iş arkadaşı#A2:stipendio|maaş;contratto|sözleşme;orario|çalışma saati;ferie|izin#B1:colloquio|mülakat;curriculum|özgeçmiş;assunzione|işe alım;licenziamento|işten çıkarma#B2:dimissioni|istifa;retribuzione|ücret;sindacato|sendika;mansione|görev tanımı",
+"Moda":"A1:vestito|elbise;scarpe|ayakkabı;maglia|kazak;pantaloni|pantolon#A2:giacca|ceket;cappotto|palto;sciarpa|atkı;cintura|kemer#B1:taglia|beden;camicia|gömlek;gonna|etek;calze|çorap#B2:tessuto|kumaş;sartoria|terzihane;stile|tarz;sfilata|defile",
+"Hobi":"A1:musica|müzik;calcio|futbol;film|film;libro|kitap#A2:pittura|resim;fotografia|fotoğrafçılık;pesca|balıkçılık;giardinaggio|bahçecilik#B1:collezione|koleksiyon;passatempo|hobi;escursione|doğa yürüyüşü;bricolage|el işi#B2:appassionato|tutkun;torneo|turnuva;allenamento|antrenman;sfida|meydan okuma",
+"Doğa":"A1:sole|güneş;luna|ay;albero|ağaç;fiore|çiçek#A2:montagna|dağ;fiume|nehir;mare|deniz;vento|rüzgar#B1:bosco|orman;tempesta|fırtına;terremoto|deprem;lago|göl#B2:inquinamento|kirlilik;ambiente|çevre;siccità|kuraklık;sostenibilità|sürdürülebilirlik",
+"Hayvanlar":"A1:cane|köpek;gatto|kedi;uccello|kuş;pesce|balık#A2:cavallo|at;mucca|inek;pecora|koyun;gallina|tavuk#B1:lupo|kurt;volpe|tilki;orso|ayı;serpente|yılan#B2:specie|tür;allevamento|hayvan çiftliği;randagio|sokak hayvanı;estinzione|nesli tükenme",
+"Seyahat":"A1:viaggio|yolculuk;valigia|valiz;albergo|otel;aereo|uçak#A2:passaporto|pasaport;prenotazione|rezervasyon;partenza|kalkış;arrivo|varış#B1:dogana|gümrük;coincidenza|aktarma;bagaglio|bagaj;visto|vize#B2:itinerario|güzergah;soggiorno|konaklama;rimborso|geri ödeme;imbarco|biniş",
+"Adalet":"A1:legge|yasa;polizia|polis;giudice|yargıç;avvocato|avukat#A2:tribunale|mahkeme;multa|para cezası;ladro|hırsız;furto|hırsızlık#B1:denuncia|şikayet;testimone|tanık;sentenza|karar;reato|suç#B2:imputato|sanık;risarcimento|tazminat;ricorso|itiraz;condanna|mahkumiyet",
+"Zanaat":"A1:martello|çekiç;falegname|marangoz;chiodo|çivi;legno|ahşap#A2:sega|testere;trapano|matkap;vernice|boya;idraulico|tesisatçı#B1:officina|atölye;saldatura|kaynak;pialla|rende;apprendista|çırak#B2:artigianato|zanaat;lavorazione|işçilik;calibro|kumpas;utensile|alet"
+};
+const TW={"Fiiller":VL};
+for(const n in X){TW[n]={};X[n].split("#").forEach(l=>{TW[n][l.slice(0,2)]=l.slice(3).split(";").map(x=>x.split("|"))})}
+for(const v of Object.values(VL).flat()){if(S.vk[v[0]]){S.vk["Fiiller|"+v[0]]=true;delete S.vk[v[0]]}}
+function addW(n,o){for(const l in o)TW[n][l].push(...o[l].split(";").map(x=>x.split("|")))}
+addW("Sıfatlar",{A1:"brutto|çirkin;vecchio|yaşlı/eski;giovane|genç;alto|uzun boylu/yüksek;basso|kısa boylu/alçak;lungo|uzun;corto|kısa;largo|geniş;stretto|dar;grasso|şişman/yağlı;magro|zayıf;buono|iyi;cattivo|kötü;caldo|sıcak;freddo|soğuk;tiepido|ılık;facile|kolay;veloce|hızlı;lento|yavaş;forte|güçlü;debole|zayıf;ricco|zengin;povero|fakir;sporco|kirli;pieno|dolu;vuoto|boş;aperto|açık;chiuso|kapalı;duro|sert;morbido|yumuşak;pesante|ağır;leggero|hafif;vicino|yakın;lontano|uzak;primo|ilk;ultimo|son;caro|pahalı;economico|ucuz;dolce|tatlı;amaro|acı;salato|tuzlu;buio|karanlık;chiaro|açık renkli;bianco|beyaz;nero|siyah;rosso|kırmızı;blu|mavi;verde|yeşil;giallo|sarı;grigio|gri;marrone|kahverengi;rosa|pembe;arancione|turuncu;viola|mor;simpatico|sempatik;antipatico|antipatik;gentile|nazik;bravo|iyi/becerikli;contento|memnun;triste|üzgün;arrabbiato|kızgın;sano|sağlıklı;malato|hasta;affamato|aç;assetato|susamış;occupato|meşgul;libero|boş/özgür;pronto|hazır;sicuro|emin/güvenli;giusto|doğru/adil;sbagliato|yanlış;vero|gerçek;falso|sahte;importante|önemli;utile|yararlı;diverso|farklı;uguale|aynı;solo|yalnız;italiano|İtalyan;turco|Türk;tedesco|Alman;inglese|İngiliz",A2:"allegro|neşeli;annoiato|sıkılmış;preoccupato|endişeli;nervoso|sinirli;calmo|sakin;tranquillo|huzurlu;timido|utangaç;coraggioso|cesur;furbo|kurnaz;intelligente|zeki;stupido|aptal;divertente|eğlenceli;noioso|sıkıcı;interessante|ilginç;strano|garip;normale|normal;speciale|özel;famoso|ünlü;popolare|popüler;moderno|modern;antico|antik;storico|tarihi;tipico|yöresel;comodo|rahat;scomodo|rahatsız;silenzioso|sessiz;rumoroso|gürültülü;affollato|kalabalık;deserto|ıssız;luminoso|aydınlık;scuro|koyu;profondo|derin;superficiale|yüzeysel;ripido|dik;piatto|düz;rotondo|yuvarlak;quadrato|kare;sottile|ince;spesso|kalın;liscio|pürüzsüz;ruvido|pürüzlü;bagnato|ıslak;asciutto|kuru;umido|nemli;fresco|serin/taze;maturo|olgun;acerbo|ham;crudo|çiğ;cotto|pişmiş;piccante|acılı;delizioso|nefis;saporito|lezzetli;pericoloso|tehlikeli;gratuito|ücretsiz;costoso|masraflı;pubblico|kamusal;privato|özel;straordinario|olağanüstü;insolito|alışılmadık;possibile|mümkün;impossibile|imkansız;necessario|gerekli;inutile|işe yaramaz;disponibile|müsait;assente|yok;presente|mevcut;certo|kesin;incerto|belirsiz;simile|benzer;intero|bütün;mezzo|yarım;doppio|çift;singolo|tekli;prossimo|gelecek;scorso|geçen;recente|yakın zamanlı;attuale|güncel;futuro|gelecek;passato|geçmiş;vegetariano|vejetaryen;religioso|dindar;sposato|evli;divorziato|boşanmış;vedovo|dul;educato|terbiyeli;maleducato|terbiyesiz;onesto|dürüst;sincero|samimi;fedele|sadık;geloso|kıskanç",B1:"paziente|sabırlı;impaziente|sabırsız;testardo|inatçı;sensibile|hassas;fiducioso|güvenen;sospettoso|şüpheci;ottimista|iyimser;pessimista|kötümser;realista|gerçekçi;curioso|meraklı;creativo|yaratıcı;responsabile|sorumlu;ingenuo|saf;arrogante|kibirli;umile|alçakgönüllü;modesto|mütevazı;egoista|bencil;altruista|fedakar;premuroso|özenli;scortese|kaba;ospitale|misafirperver;socievole|girişken;riservato|ketum;puntuale|dakik;esperto|uzman;qualificato|nitelikli;competente|yetkin;efficiente|verimli;produttivo|üretken;flessibile|esnek;rigido|katı;severo|sert;indulgente|hoşgörülü;tollerante|toleranslı;razionale|mantıklı;logico|mantıksal;ragionevole|makul;assurdo|saçma;ridicolo|gülünç;imbarazzante|utandırıcı;deprimente|iç karartıcı;stressante|stresli;faticoso|yorucu;rilassante|rahatlatıcı;sorprendente|şaşırtıcı;deludente|hayal kırıklığı yaratan;emozionante|heyecan verici;spaventoso|korkutucu;allarmante|alarm verici;preoccupante|endişe verici;grave|ciddi/ağır;lieve|hafif;urgente|acil;essenziale|temel;fondamentale|esas;principale|ana;secondario|ikincil;generale|genel;particolare|özel/belirli;specifico|özgü;preciso|kesin;approssimativo|yaklaşık;evidente|belli;ovvio|aşikar;completo|eksiksiz;parziale|kısmi;sufficiente|yeterli;insufficiente|yetersiz;eccessivo|aşırı;moderato|ılımlı;frequente|sık;raro|nadir;abituale|alışılmış;temporaneo|geçici;permanente|kalıcı",B2:"meticoloso|titiz;pedante|kuralcı;cinico|alaycı;scettico|kuşkucu;perspicace|sezgisi güçlü;astuto|kurnaz;scaltro|açıkgöz;ingegnoso|hünerli;arguto|nüktedan;brillante|parlak;mediocre|vasat;presuntuoso|kibirli;vanitoso|kendini beğenmiş;tenace|azimli;determinato|kararlı;intraprendente|atılgan;spregiudicato|pervasız;incoerente|tutarsız;coerente|tutarlı;ambiguo|muğlak;esplicito|açık;implicito|örtük;astratto|soyut;concreto|somut;teorico|teorik;pratico|pratik;sostanziale|esaslı;marginale|marjinal;trascurabile|ihmal edilebilir;considerevole|hatırı sayılır;notevole|dikkate değer;rilevante|önemli;irrilevante|alakasız;plausibile|akla yatkın;inverosimile|inandırıcı olmayan;verosimile|gerçeğe benzer;attendibile|güvenilir;discutibile|tartışmalı;controverso|çelişkili;innegabile|inkar edilemez;inevitabile|kaçınılmaz;irreversibile|geri döndürülemez;imprevedibile|öngörülemez;instabile|istikrarsız;precario|güvencesiz;vulnerabile|savunmasız;fragile|kırılgan;resistente|dayanıklı;robusto|sağlam;efficace|etkili;inefficace|etkisiz;dannoso|zararlı;nocivo|sağlığa zararlı;benefico|faydalı;vantaggioso|avantajlı;svantaggioso|dezavantajlı;oneroso|külfetli;conveniente|uygun fiyatlı;lucrativo|kazançlı;legittimo|meşru;illegale|yasa dışı;lecito|yasal;abusivo|izinsiz;vincolante|bağlayıcı;facoltativo|isteğe bağlı;obbligatorio|zorunlu;tassativo|kesin;imminente|yakın;pendente|askıda;vigente|yürürlükte;obsoleto|eskimiş;innovativo|yenilikçi;sostenibile|sürdürülebilir;rinnovabile|yenilenebilir;inquinante|kirletici;biodegradabile|çözünebilir"});
+addW("İnsanlar",{A1:"ragazza|kız;padre|baba;madre|anne;figlio|oğul;figlia|kız evlat;fratello|erkek kardeş;sorella|kız kardeş;nonno|büyükbaba;nonna|büyükanne;zio|amca/dayı;zia|teyze/hala;marito|koca;moglie|karı;famiglia|aile",A2:"cugino|kuzen;nipote|torun/yeğen;genitori|ebeveynler;fidanzato|erkek arkadaş/nişanlı;fidanzata|kız arkadaş/nişanlı;ospite|misafir;turista|turist;cliente|müşteri;compagno|eş/partner;compagna|kadın eş/partner;gemello|ikiz;neonato|yenidoğan;adulto|yetişkin;persona|kişi",B1:"adolescente|ergen;anziano|yaşlı;pensionato|emekli;disoccupato|işsiz;residente|sakin;cittadino|vatandaş;immigrato|göçmen;rifugiato|mülteci;vedova|dul kadın;orfano|yetim;suocero|kayınpeder;cognato|kayınbirader/enişte",B2:"consanguineo|kan bağı olan;discendente|soyundan gelen;erede|vâris;tutore|vasi;testimone|tanık;rappresentante|temsilci;portavoce|sözcü;beneficiario|yararlanıcı;richiedente|başvuran;coetanea|kadın yaşıt"});
+addW("Beslenme",{A1:"riso|pirinç;carne|et;pesce|balık;uovo|yumurta;frutta|meyve;verdura|sebze;caffè|kahve;tè|çay;vino|şarap;birra|bira;sale|tuz;pepe|karabiber;pranzo|öğle yemeği;cena|akşam yemeği",A2:"zuppa|çorba;insalata|salata;pizza|pizza;dolce|tatlı;gelato|dondurma;burro|tereyağı;miele|bal;marmellata|reçel;succo|meyve suyu;biscotto|bisküvi;panino|sandviç;prosciutto|jambon;pollo|tavuk;manzo|dana eti",B1:"antipasto|başlangıç;primo piatto|ilk yemek;secondo piatto|ana yemek;contorno|garnitür;spuntino|atıştırmalık;porzione|porsiyon;ricetta|tarif;farina|un;lievito|maya;aceto|sirke;condimento|sos/çeşni;vitamine|vitaminler",B2:"carboidrati|karbonhidratlar;proteine|proteinler;grassi|yağlar;fibre|lifler;calorie|kalori;celiachia|çölyak;vegano|vegan;biologico|organik;surgelato|dondurulmuş;scadenza|son kullanma tarihi"});
+addW("Sağlık",{A1:"salute|sağlık;malato|hasta;medicina|ilaç;farmacia|eczane;dentista|diş hekimi;testa|baş;stomaco|mide;gola|boğaz;tosse|öksürük;sangue|kan;infermiere|hemşire;ambulanza|ambulans;pronto soccorso|acil servis;male|ağrı/kötü",A2:"influenza|grip;mal di testa|baş ağrısı;mal di denti|diş ağrısı;mal di gola|boğaz ağrısı;mal di stomaco|mide ağrısı;sciroppo|şurup;cerotto|yara bandı;termometro|termometre;pressione|tansiyon;analisi|tahlil;radiografia|röntgen;appuntamento|randevu;iniezione|iğne;gravidanza|hamilelik",B1:"ricovero|hastaneye yatış;dimissione|taburcu;infezione|enfeksiyon;infiammazione|iltihap;frattura|kırık;distorsione|burkulma;vertigini|baş dönmesi;nausea|mide bulantısı;stanchezza|yorgunluk;insonnia|uykusuzluk;ansia|anksiyete;primo soccorso|ilk yardım",B2:"cartella clinica|hasta dosyası;anamnesi|hasta öyküsü;prognosi|prognoz;effetto collaterale|yan etki;posologia|dozaj;controindicazione|kontrendikasyon;cronico|kronik;acuto|akut;contagioso|bulaşıcı;riabilitazione|rehabilitasyon"});
+addW("Eğitim",{A1:"studente|öğrenci;insegnante|öğretmen;classe|sınıf;banco|sıra;lavagna|tahta;matita|kurşun kalem;gomma|silgi;zaino|sırt çantası;pagina|sayfa;parola|kelime;frase|cümle;domanda|soru;risposta|cevap;lingua|dil",A2:"università|üniversite;facoltà|fakülte;professore|profesör;maestro|ilkokul öğretmeni;intervallo|teneffüs;biblioteca|kütüphane;dizionario|sözlük;vocabolario|kelime hazinesi;grammatica|dilbilgisi;pronuncia|telaffuz;errore|hata;correzione|düzeltme;vacanza|tatil;orario scolastico|ders programı",B1:"certificato|sertifika;diploma|diploma;livello|seviye;programma|program;argomento|konu;riassunto|özet;spiegazione|açıklama;ripasso|tekrar;interrogazione|sözlü sınav;bocciatura|sınıfta kalma;promozione|sınıfı geçme;studio|çalışma",B2:"curriculum|müfredat;istruzione|eğitim;formazione|mesleki eğitim;competenza|yetkinlik;valutazione|değerlendirme;iscritto|kayıtlı;dispensa|ders notu;seminario|seminer;tirocinio|staj;dottorato|doktora"});
+addW("İş",{A1:"azienda|şirket;negozio|dükkan;fabbrica|fabrika;cantiere|şantiye;operaio|işçi;impiegato|çalışan;cameriere|garson;cuoco|aşçı;autista|şoför;commessa|tezgahtar;cliente|müşteri;riunione|toplantı;telefono|telefon;computer|bilgisayar",A2:"datore di lavoro|işveren;dipendente|çalışan;turno|vardiya;straordinario|fazla mesai;malattia|hastalık izni;permesso|izin;busta paga|maaş bordrosu;tredicesima|13. maaş;part-time|yarı zamanlı;tempo pieno|tam zamanlı;disoccupazione|işsizlik;pensione|emeklilik;cercare lavoro|iş aramak;annuncio|ilan",B1:"candidato|aday;candidatura|başvuru;lettera di presentazione|niyet mektubu;esperienza|deneyim;competenze|beceriler;periodo di prova|deneme süresi;tempo determinato|belirli süreli;tempo indeterminato|belirsiz süreli;apprendistato|çıraklık;preavviso|ihbar süresi;trasferta|görev seyahati;scadenza|son tarih",B2:"contributi|sigorta primleri;cassa integrazione|kısa çalışma ödeneği;ispettorato|müfettişlik;infortunio|iş kazası;mobbing|mobbing;fattura|fatura;partita IVA|vergi mükellefiyeti;libero professionista|serbest meslek sahibi;appalto|ihale/taşeronluk;datore|işveren"});
+addW("Ev",{A1:"salotto|salon;soggiorno|oturma odası;camera da letto|yatak odası;porta|kapı;finestra|pencere;tavolo|masa;sedia|sandalye;letto|yatak;divano|koltuk;lampada|lamba;frigorifero|buzdolabı;doccia|duş;giardino|bahçe;pavimento|zemin",A2:"muro|duvar;soffitto|tavan;tetto|çatı;cantina|bodrum;garage|garaj;corridoio|koridor;ingresso|giriş;terrazza|teras;tenda|perde;tappeto|halı;specchio|ayna;cuscino|yastık;coperta|battaniye;lavatrice|çamaşır makinesi",B1:"lavastoviglie|bulaşık makinesi;forno|fırın;fornello|ocak;caldaia|kombi;termosifone|radyatör;rubinetto|musluk;presa|priz;interruttore|şalter;bolletta|fatura;contratto di affitto|kira sözleşmesi;trasloco|taşınma;mobili|mobilyalar",B2:"sfratto|tahliye;morosità|ödeme temerrüdü;amministratore|apartman yöneticisi;spese condominiali|aidat;mutuo|konut kredisi;rogito|tapu senedi;agenzia immobiliare|emlak ofisi;planimetria|kat planı;abitabilità|iskan belgesi;risparmio energetico|enerji tasarrufu"});
+addW("Moda",{A1:"abito|elbise/takım;borsa|çanta;cappello|şapka;guanti|eldiven;occhiali|gözlük;orologio|saat;anello|yüzük;collana|kolye;maglietta|tişört;felpa|sweatshirt;jeans|kot pantolon;calzini|çorap;stivali|bot;sandali|sandalet",A2:"cravatta|kravat;pigiama|pijama;biancheria|iç çamaşırı;costume da bagno|mayo;impermeabile|yağmurluk;maglione|kazak;canottiera|atlet;cappuccio|kapüşon;tasca|cep;bottone|düğme;cerniera|fermuar;manica|kol;colletto|yaka;scollo|yaka açıklığı",B1:"moda|moda;tendenza|trend;marca|marka;collezione|koleksiyon;stagione|sezon;saldi|indirim;camerino|deneme kabini;misura|ölçü;elegante|şık;sportivo|spor;casual|günlük;formale|resmi",B2:"lana|yün;cotone|pamuk;seta|ipek;pelle|deri;lino|keten;sintetico|sentetik;ricamo|nakış;fodera|astar;sartoriale|terzi işi;griffe|tasarım markası"});
+addW("Hobi",{A1:"sport|spor;gioco|oyun;pallone|top;nuoto|yüzme;corsa|koşu;bicicletta|bisiklet;ballo|dans;canto|şarkı söyleme;cinema|sinema;teatro|tiyatro;televisione|televizyon;chitarra|gitar;pianoforte|piyano;passeggiata|yürüyüş",A2:"pallacanestro|basketbol;pallavolo|voleybol;tennis|tenis;sci|kayak;palestra|spor salonu;campo|saha;squadra|takım;partita|maç;allenatore|antrenör;tifoso|taraftar;carte|iskambil;scacchi|satranç;puzzle|yapboz;cucina|yemek yapma",B1:"lettura|okuma;scrittura|yazı yazma;disegno|çizim;campeggio|kamp;alpinismo|dağcılık;immersione|dalış;vela|yelken;yoga|yoga;meditazione|meditasyon;concerto|konser;mostra|sergi;museo|müze",B2:"videogioco|video oyunu;modellismo|maket yapımı;osservazione degli uccelli|kuş gözlemi;orticoltura|sebze bahçeciliği;volontariato|gönüllülük;iscrizione|üyelik;abbonamento|abonelik;competizione|yarışma;campionato|şampiyona;lavoro a maglia|örgü"});
+addW("Doğa",{A1:"terra|toprak/dünya;cielo|gökyüzü;stella|yıldız;nuvola|bulut;pioggia|yağmur;neve|kar;erba|çimen;foglia|yaprak;pietra|taş;sabbia|kum;spiaggia|plaj;isola|ada;collina|tepe;campagna|kırsal alan",A2:"caldo|sıcak;freddo|soğuk;temperatura|sıcaklık;temporale|gök gürültülü fırtına;nebbia|sis;fulmine|yıldırım;arcobaleno|gökkuşağı;stagione|mevsim;primavera|ilkbahar;estate|yaz;autunno|sonbahar;inverno|kış;paesaggio|manzara;natura|doğa",B1:"vulcano|yanardağ;valle|vadi;cascata|şelale;grotta|mağara;deserto|çöl;ghiacciaio|buzul;costa|kıyı;scogliera|kayalık;pianura|ova;clima|iklim;alluvione|sel;incendio|yangın",B2:"biodiversità|biyoçeşitlilik;ecosistema|ekosistem;riscaldamento globale|küresel ısınma;effetto serra|sera etkisi;rifiuti|atık;riciclaggio|geri dönüşüm;energia rinnovabile|yenilenebilir enerji;deforestazione|ormansızlaşma;risorse naturali|doğal kaynaklar;tutela|koruma"});
+addW("Hayvanlar",{A1:"animale|hayvan;topo|fare;coniglio|tavşan;maiale|domuz;capra|keçi;asino|eşek;anatra|ördek;leone|aslan;tigre|kaplan;elefante|fil;scimmia|maymun;giraffa|zürafa;zebra|zebra;orso polare|kutup ayısı",A2:"farfalla|kelebek;ape|arı;mosca|sinek;zanzara|sivrisinek;ragno|örümcek;formica|karınca;rana|kurbağa;tartaruga|kaplumbağa;delfino|yunus;balena|balina;squalo|köpek balığı;aquila|kartal;gufo|baykuş;coccodrillo|timsah",B1:"zampa|pati;coda|kuyruk;ala|kanat;pelo|tüy/kıl;piuma|kuş tüyü;corno|boynuz;becco|gaga;artiglio|pençe;branco|sürü;gregge|koyun sürüsü;nido|yuva;tana|in",B2:"predatore|yırtıcı;preda|av;erbivoro|otobur;carnivoro|etobur;mammifero|memeli;rettile|sürüngen;anfibio|iki yaşamlı;insetto|böcek;migrazione|göç;ibernazione|kış uykusu"});
+addW("Seyahat",{A1:"treno|tren;autobus|otobüs;macchina|araba;nave|gemi;stazione|istasyon;aeroporto|havalimanı;biglietto|bilet;mappa|harita;turista|turist;vacanza|tatil;mare|deniz;montagna|dağ;città|şehir;ristorante|restoran",A2:"camera|oda;ostello|hostel;campeggio|kamp alanı;pensione|pansiyon;ritardo|gecikme;cancellato|iptal edilmiş;binario|peron;fermata|durak;taxi|taksi;metropolitana|metro;traghetto|feribot;noleggio|kiralama;guida turistica|turist rehberi;souvenir|hediyelik eşya",B1:"volo|uçuş;scalo|aktarma durağı;check-in|check-in;controllo|kontrol;sicurezza|güvenlik;mezza pensione|yarım pansiyon;pensione completa|tam pansiyon;tariffa|tarife;supplemento|ek ücret;assicurazione|sigorta;smarrito|kayıp;biglietteria|bilet gişesi",B2:"bagaglio a mano|el bagajı;eccedenza bagaglio|fazla bagaj;overbooking|fazla rezervasyon;risarcimento|tazminat;deposito bagagli|emanet;ufficio informazioni|danışma;oggetti smarriti|kayıp eşya;passaggio|geçiş;frontiera|sınır;lasciapassare|geçiş izni"});
+addW("Adalet",{A1:"carabiniere|jandarma;prigione|hapishane;carcere|cezaevi;crimine|suç;vittima|mağdur;problema|sorun;diritto|hak;dovere|görev;regola|kural;permesso|izin;documento|belge;passaporto|pasaport;questura|emniyet;vigile|trafik polisi",A2:"patente|ehliyet;targa|plaka;incidente|kaza;verbale|tutanak;sanzione|yaptırım;divieto|yasak;arresto|tutuklama;rapina|soygun;truffa|dolandırıcılık;aggressione|saldırı;violenza|şiddet;minaccia|tehdit;polizza|poliçe;assicurazione|sigorta",B1:"procura|savcılık;pubblico ministero|savcı;querela|şikayet;udienza|duruşma;processo|dava;prova|kanıt;indagine|soruşturma;perquisizione|arama;sequestro|el koyma;cauzione|kefalet;libertà vigilata|denetimli serbestlik;pena|ceza",B2:"colpevole|suçlu;innocente|masum;assoluzione|beraat;appello|temyiz;cassazione|yargıtay;sentenza definitiva|kesinleşmiş karar;prescrizione|zamanaşımı;diritto civile|medeni hukuk;diritto penale|ceza hukuku;costituzione|anayasa"});
+addW("Zanaat",{A1:"lavoro|iş;mestiere|meslek;attrezzo|alet;chiave|anahtar;cacciavite|tornavida;pinza|pense;scala|merdiven;corda|ip;colla|yapıştırıcı;vite|vida;bullone|cıvata;dado|somun;filo|tel/iplik;sacco|çuval",A2:"carpentiere|dülger;muratore|duvar ustası;elettricista|elektrikçi;fabbro|demirci;sarto|terzi;calzolaio|ayakkabı tamircisi;meccanico|tamirci;panettiere|fırıncı;macellaio|kasap;barbiere|berber;parrucchiere|kuaför;pittore|boyacı;piastrellista|fayansçı;vetraio|camcı",B1:"laboratorio|atölye;banco di lavoro|tezgah;lima|eğe;scalpello|keski;ascia|balta;pennello|fırça;rullo|rulo;carta vetrata|zımpara kâğıdı;stucco|macun;cemento|çimento;mattone|tuğla;cacciavite a stella|yıldız tornavida",B2:"manodopera|işçilik;preventivo|fiyat teklifi;cantiere|şantiye;ponteggio|iskele;intonaco|sıva;impermeabilizzazione|yalıtım;rifinitura|son işlem;garanzia|garanti;manutenzione|bakım;collaudo|kabul testi"});
+addW("Beslenme",{A1:"mela|elma;banana|muz;arancia|portakal;limone|limon;fragola|çilek;uva|üzüm;pera|armut;pesca|şeftali;patata|patates;pomodoro|domates;cipolla|soğan;carota|havuç;aglio|sarımsak;spaghetti|spagetti;cioccolato|çikolata;torta|pasta/kek;bicchiere|bardak;piatto|tabak;forchetta|çatal;cucchiaio|kaşık;coltello|bıçak;tazza|fincan;bottiglia|şişe;fame|açlık;sete|susuzluk;buono|lezzetli",A2:"cetriolo|salatalık;peperone|biber;melanzana|patlıcan;zucchina|kabak;fagioli|fasulye;lenticchie|mercimek;ceci|nohut;funghi|mantar;spinaci|ıspanak;cavolfiore|karnabahar;ciliegia|kiraz;melone|kavun;anguria|karpuz;albicocca|kayısı;noce|ceviz;mandorla|badem;nocciola|fındık;pistacchio|antep fıstığı;fico|incir;datteri|hurma;yogurt|yoğurt;panna|krema;mozzarella|mozzarella;salame|salam;tonno|ton balığı;salmone|somon;gamberi|karides;agnello|kuzu;vitello|dana",B1:"arrostito|fırında kızartılmış;bollito|haşlanmış;fritto|kızarmış;grigliato|ızgara;al forno|fırında;crudo|çiğ;cotto|pişmiş;fresco|taze;stagionato|olgunlaştırılmış;affumicato|tütsülenmiş;salsa|sos;brodo|et suyu;impasto|hamur;sfoglia|milföy hamuru;tiramisù|tiramisu;risotto|risotto;lasagne|lazanya;gnocchi|gnocchi;ragù|et sosu;pesto|pesto;pane integrale|tam buğday ekmeği;senza glutine|glütensiz;senza zucchero|şekersiz;degustazione|tadım;prodotto tipico|yöresel ürün;etichetta|etiket",B2:"additivi|katkı maddeleri;coloranti|renklendiriciler;dolcificante|tatlandırıcı;lievitazione|mayalanma;fermentazione|fermantasyon;stagionatura|olgunlaştırma;marinatura|marine etme;cottura a vapore|buharda pişirme;lenta cottura|yavaş pişirme;filiera corta|kısa tedarik zinciri;sprechi alimentari|gıda israfı;sicurezza alimentare|gıda güvenliği;tracciabilità|izlenebilirlik;allergeni|alerjenler;digestione|sindirim;metabolismo|metabolizma;malnutrizione|yetersiz beslenme;obesità|obezite;nutrizionista|beslenme uzmanı"});
+addW("Sağlık",{A1:"corpo|vücut;occhio|göz;orecchio|kulak;naso|burun;bocca|ağız;dente|diş;mano|el;piede|ayak;braccio|kol;gamba|bacak;schiena|sırt;cuore|kalp;pancia|karın;pelle|cilt;capelli|saç;faccia|yüz;collo|boyun;dito|parmak;ginocchio|diz;spalla|omuz;stare bene|iyi olmak;stare male|kötü olmak;aiuto|yardım;sano|sağlıklı;dottore|doktor;paziente|hasta kişi",A2:"ginecologo|jinekolog;pediatra|çocuk doktoru;oculista|göz doktoru;cardiologo|kalp doktoru;ortopedico|ortopedist;dermatologo|dermatolog;medico di base|aile hekimi;tessera sanitaria|sağlık kartı;ricetta medica|reçete;compresse|tabletler;gocce|damla;pomata|merhem;crema|krem;benda|sargı;garza|gazlı bez;mascherina|maske;disinfettante|dezenfektan;febbre alta|yüksek ateş;brividi|titreme;sudore|ter;sonno|uyku;allergico|alerjik;incinta|hamile;ferito|yaralı;svenimento|bayılma;caduta|düşme;puntura|sokma/iğne;ustione|yanık",B1:"emicrania|migren;bronchite|bronşit;polmonite|zatürre;asma|astım;diabete|diyabet;ipertensione|hipertansiyon;colesterolo|kolesterol;anemia|kansızlık;gastrite|gastrit;otite|kulak enfeksiyonu;congiuntivite|konjonktivit;orticaria|ürtiker;eruzione cutanea|deri döküntüsü;gonfiore|şişlik;bruciore|yanma;prurito|kaşıntı;crampo|kramp;slogatura|çıkık;emorragia|kanama;punti|dikiş;gesso|alçı;stampelle|koltuk değneği;sedia a rotelle|tekerlekli sandalye;lista di attesa|bekleme listesi;ticket|katılım payı",B2:"esame del sangue|kan tahlili;ecografia|ultrason;risonanza magnetica|MR;tac|tomografi;elettrocardiogramma|EKG;biopsia|biyopsi;anestesia|anestezi;trasfusione|kan nakli;trapianto|organ nakli;chemioterapia|kemoterapi;radioterapia|radyoterapi;tumore|tümör;benigno|iyi huylu;maligno|kötü huylu;autoimmune|otoimmün;fisioterapia|fizyoterapi;psicoterapia|psikoterapi;medicina preventiva|koruyucu hekimlik;consenso informato|aydınlatılmış onam"});
+addW("İş",{A1:"professione|meslek;direttore|müdür;segretaria|sekreter;muratore|duvar ustası;elettricista|elektrikçi;idraulico|tesisatçı;meccanico|tamirci;parrucchiere|kuaför;commerciante|tüccar;venditore|satıcı;magazziniere|depocu;corriere|kurye;pulizie|temizlik;barista|barista;ristorante|restoran;bar|bar/kafe;banca|banka;scuola|okul;ospedale|hastane;turno di notte|gece vardiyası;lunedì|pazartesi;sabato|cumartesi;domenica|pazar;oggi|bugün;domani|yarın;stanco|yorgun",A2:"colleghi|iş arkadaşları;superiore|üst;responsabile|sorumlu;stagista|stajyer;sede|merkez;filiale|şube;reparto|bölüm;magazzino|depo;scrivania|masa;stampante|yazıcı;email|e-posta;badge|giriş kartı;presenza|devam;assenza|devamsızlık;ritardo|gecikme;pausa|mola;pausa pranzo|öğle arası;paga oraria|saatlik ücret;stipendio netto|net maaş;lordo|brüt;netto|net;tasse|vergiler;contratto a termine|süreli sözleşme;ferie retribuite|ücretli izin;congedo|izin;maternità|doğum izni;sciopero|grev;turnista|vardiyalı çalışan",B1:"offerta di lavoro|iş teklifi;agenzia interinale|geçici iş ajansı;somministrazione|geçici istihdam;cooperativa|kooperatif;lavoro stagionale|mevsimlik iş;lavoro nero|kayıt dışı iş;lavoro autonomo|serbest çalışma;lavoro dipendente|bağımlı çalışma;in regola|yasal;documenti|belgeler;codice fiscale|vergi kimlik numarası;permesso di lavoro|çalışma izni;trattenuta|kesinti;rimborso spese|masraf iadesi;straordinari|fazla mesailer;turni|vardiyalar;orario flessibile|esnek saat;smart working|uzaktan çalışma;formazione sul lavoro|iş başı eğitim;corso di formazione|eğitim kursu;obiettivo|hedef;progetto|proje",B2:"rescissione|fesih;recesso|cayma;clausola|madde;patto di non concorrenza|rekabet yasağı;retribuzione lorda|brüt ücret;ritenuta alla fonte|stopaj;imponibile|vergiye esas gelir;tfr|kıdem tazminatı;ammortizzatori sociali|sosyal güvenlik desteği;vertenza|iş uyuşmazlığı;conciliazione|uzlaşma;giudice del lavoro|iş hâkimi;contrattazione collettiva|toplu pazarlık;rappresentanza sindacale|sendika temsilciliği;sicurezza sul lavoro|iş güvenliği;dispositivi di protezione|koruyucu ekipman;malattia professionale|meslek hastalığı;onere|yükümlülük"});
+addW("Ev",{A1:"appartamento|daire;stanza|oda;piano|kat;primo piano|birinci kat;numero|numara;indirizzo|adres;via|cadde/sokak;chiave|anahtar;serratura|kilit;campanello|kapı zili;mobile|mobilya;scrivania|çalışma masası;libreria|kitaplık;poltrona|koltuk;comodino|komodin;scaffale|raf;cassetto|çekmece;pentola|tencere;padella|tava;letto matrimoniale|çift kişilik yatak;culla|beşik;televisore|televizyon;vasca|küvet;gabinetto|tuvalet;asciugamano|havlu",A2:"lenzuolo|çarşaf;materasso|şilte;federa|yastık kılıfı;piumino|nevresim;attaccapanni|askılık;ripostiglio|kiler;sgabuzzino|küçük depo;mansarda|çatı katı;seminterrato|yarı bodrum;pianterreno|zemin kat;portone|ana kapı;citofono|diyafon;cassetta delle lettere|posta kutusu;parcheggio|otopark;posto auto|park yeri;vicinato|komşuluk;stufa|soba;condizionatore|klima;ventilatore|vantilatör;aspirapolvere|elektrikli süpürge;ferro da stiro|ütü;asciugatrice|kurutma makinesi;scopa|süpürge;paletta|faraş;secchio|kova;straccio|bez;detersivo|deterjan;spazzatura|çöp",B1:"bilocale|iki odalı daire;trilocale|üç odalı daire;monolocale|stüdyo daire;arredato|eşyalı;non arredato|eşyasız;luminoso|aydınlık;spazioso|geniş;ristrutturato|yenilenmiş;umidità|nem;muffa|küf;perdita|sızıntı;infiltrazione|su sızması;guasto|arıza;riparazione|onarım;contatore|sayaç;luce|elektrik;gas|doğalgaz;acqua|su;raccolta differenziata|ayrıştırılmış çöp toplama;isolamento|yalıtım;cappotto termico|ısı yalıtımı;doppi vetri|çift cam;serramenti|doğrama",B2:"compravendita|alım satım;preliminare|ön sözleşme;atto notarile|noter senedi;notaio|noter;catasto|tapu kadastro;visura catastale|tapu kaydı;ipoteca|ipotek;tasso fisso|sabit faiz;tasso variabile|değişken faiz;rata|taksit;agente immobiliare|emlakçı;provvigione|komisyon;disdetta|fesih bildirimi;canone|kira bedeli;cauzione|güvence bedeli;registrazione del contratto|sözleşme tescili;cedolare secca|sabit vergi rejimi;IMU|emlak vergisi;sanatoria|ruhsatsız yapıyı yasallaştırma;certificazione energetica|enerji sertifikası"});
+addW("Seyahat",{A1:"benvenuto|hoş geldin;destinazione|varış noktası;direzione|yön;destra|sağ;sinistra|sol;dritto|düz;qui|burada;là|orada;ponte|köprü;museo|müze;chiesa|kilise;castello|kale;spiaggia|plaj;lago|göl;fotografia|fotoğraf;zaino|sırt çantası;tenda|çadır;sole|güneş;pioggia|yağmur;caldo|sıcak;freddo|soğuk;orario|saat/tarife;prezzo|fiyat;gratis|ücretsiz",A2:"andata|gidiş;ritorno|dönüş;andata e ritorno|gidiş dönüş;prima classe|birinci mevki;seconda classe|ikinci mevki;posto|koltuk;finestrino|pencere;carrozza|vagon;capotreno|kondüktör;controllore|biletçi;convalida|biletin onaylanması;abbonamento|abonman;sciopero|grev;autostrada|otoyol;pedaggio|geçiş ücreti;benzina|benzin;distributore|benzin istasyonu;incrocio|kavşak;rotonda|dönel kavşak;semaforo|trafik ışığı;mappa stradale|yol haritası;navigatore|navigasyon;passeggero|yolcu;equipaggio|mürettebat;pilota|pilot;assistente di volo|kabin görevlisi;porto|liman",B1:"gate|kapı;uscita|çıkış;ritiro bagagli|bagaj teslim;nastro|bant;controllo passaporti|pasaport kontrolü;esente|muaf;tasse aeroportuali|havalimanı vergileri;volo diretto|direkt uçuş;compagnia aerea|havayolu şirketi;low cost|ucuz hava yolu;prenotazione online|online rezervasyon;conferma|onay;annullamento|iptal;modifica|değişiklik;cambio data|tarih değişikliği;mezzi pubblici|toplu taşıma;corsa|sefer;navetta|servis aracı;noleggio auto|araç kiralama;patente internazionale|uluslararası ehliyet;polizza di viaggio|seyahat poliçesi;visto turistico|turist vizesi;permesso di soggiorno|oturma izni",B2:"rimpatrio|ülkeye iade;espatrio|yurt dışına çıkış;quarantena|karantina;fuso orario|saat dilimi;jet lag|jet lag;cambio valuta|döviz kuru;commissione|komisyon;prelievo|para çekme;carta di credito|kredi kartı;franchigia|muafiyet payı;penale|cezai şart;clausola di recesso|cayma maddesi;pacchetto turistico|tur paketi;tour operator|tur operatörü;agenzia di viaggi|seyahat acentesi;diritti del passeggero|yolcu hakları;compensazione pecuniaria|nakit tazminat;reclamo|şikayet;assistenza|yardım hizmeti"});
+addW("İnsanlar",{A1:"signore|bay;signorina|bayan;bambina|kız çocuk;bimbo|ufak çocuk;vecchio|yaşlı adam;vecchia|yaşlı kadın;maschio|erkek;femmina|dişi;nome|ad;cognome|soyadı;età|yaş;anni|yıl;nazionalità|uyruk;paese|ülke;lingua madre|ana dil;mamma|anne;papà|baba;genitore|ebeveyn;fratelli|kardeşler;sposato|evli;single|bekar;celibe|bekar erkek;nubile|bekar kadın;amica|arkadaş kadın;amici|arkadaşlar",A2:"insegnante|öğretmen;studente|öğrenci;medico|doktor;infermiera|hemşire;poliziotto|polis;giornalista|gazeteci;artista|sanatçı;cantante|şarkıcı;attore|aktör;attrice|aktris;scrittore|yazar;politico|siyasetçi;sindaco|belediye başkanı;cameriera|kadın garson;padrone|sahip;padrona|kadın sahip;vicina|kadın komşu;coinquilino|ev arkadaşı;compagno di classe|sınıf arkadaşı;compagno di stanza|oda arkadaşı;persona anziana|yaşlı kişi;gente|insanlar;folla|kalabalık;pubblico|halk;popolo|halk;società|toplum;comunità|topluluk",B1:"carattere|karakter;personalità|kişilik;aspetto|görünüş;altezza|boy;peso|kilo;abitudine|alışkanlık;comportamento|davranış;atteggiamento|tutum;reputazione|itibar;identità|kimlik;cultura|kültür;origine|köken;etnia|etnik köken;religione|din;tradizione|gelenek;costume|âdet;generazione|nesil;maggiorenne|reşit;minorenne|reşit olmayan;stato civile|medeni hal;convivente|birlikte yaşayan;separato|ayrılmış;divorziato|boşanmış",B2:"connazionali|hemşehriler;extracomunitario|AB dışı;apolide|vatansız;clandestino|kaçak;richiedente asilo|sığınmacı;minore non accompagnato|refakatsiz çocuk;minoranza|azınlık;maggioranza|çoğunluk;emarginato|dışlanmış;discriminazione|ayrımcılık;pregiudizio|önyargı;stereotipo|kalıp yargı;integrazione|entegrasyon;inclusione|kapsayıcılık;solidarietà|dayanışma;volontario|gönüllü;benefattore|hayırsever;referente|muhatap;interlocutore|karşıdaki kişi"});
+addW("Eğitim",{A1:"asilo|anaokulu;scuola elementare|ilkokul;scuola media|ortaokul;liceo|lise;aula|derslik;preside|okul müdürü;astuccio|kalemlik;righello|cetvel;forbici|makas;colla|yapıştırıcı;colore|renk;pennarello|keçeli kalem;gessetto|tebeşir;cartella|çanta;foglio|kâğıt yaprağı;carta|kâğıt;alfabeto|alfabe;lettera|harf;numero|sayı;lettura|okuma;scrittura|yazma;ascolto|dinleme;italiano|İtalyanca;matematica|matematik;storia|tarih;geografia|coğrafya;scienze|fen bilimleri;musica|müzik;ginnastica|beden eğitimi;arte|sanat",A2:"ora di lezione|ders saati;campanella|zil;mensa|yemekhane;palestra|spor salonu;cortile|okul bahçesi;gita scolastica|okul gezisi;pagella|karne;giustificazione|mazeret belgesi;assenza|devamsızlık;ritardo|gecikme;insegnante di sostegno|destek öğretmeni;corso di italiano|İtalyanca kursu;scuola di lingue|dil okulu;principiante|başlangıç seviye;intermedio|orta seviye;avanzato|ileri seviye;esercizio|alıştırma;esempio|örnek;testo|metin;dettato|dikte;traduzione|çeviri;significato|anlam;sinonimo|eş anlamlı;contrario|zıt anlamlı;verbo|fiil;aggettivo|sıfat;sostantivo|isim;articolo|artikel",B1:"scuola superiore|lise;istituto tecnico|teknik lise;istituto professionale|meslek lisesi;maturità|olgunluk sınavı;esame di stato|devlet sınavı;test di ingresso|giriş sınavı;punteggio|puan;graduatoria|sıralama listesi;requisiti|şartlar;domanda di iscrizione|kayıt başvurusu;tasse universitarie|üniversite harçları;matricola|öğrenci numarası;crediti|krediler;piano di studi|ders planı;lezione frontale|klasik ders;laboratorio|laboratuvar;compito in classe|sınıf sınavı;verifica|kontrol sınavı;recupero|telafi dersi;debito formativo|eksik ders borcu;insufficiente|yetersiz;sufficiente|geçer;ottimo|mükemmel;scrutinio|sınıf geçme kurulu",B2:"equipollenza|denklik;titolo di studio|eğitim belgesi;riconoscimento|tanınma;traduzione giurata|yeminli tercüme;apostille|apostil;legalizzazione|onaylama;dichiarazione di valore|denklik beyanı;certificazione linguistica|dil sertifikası;corso di aggiornamento|güncelleme kursu;formazione continua|sürekli eğitim;master|yüksek lisans programı;specializzazione|uzmanlık;ricercatore|araştırmacı;cattedra|kürsü;ateneo|üniversite;rettore|rektör;consiglio di facoltà|fakülte kurulu;borsa di ricerca|araştırma bursu;dispersione scolastica|okul terki"});
+addW("Doğa",{A1:"acqua|su;fuoco|ateş;aria|hava;mondo|dünya;pianeta|gezegen;giorno|gün;notte|gece;alba|şafak;tramonto|gün batımı;mattina|sabah;sera|akşam;pomeriggio|öğleden sonra;tempo|hava;bel tempo|güzel hava;brutto tempo|kötü hava;nuvoloso|bulutlu;sereno|açık;piove|yağmur yağıyor;nevica|kar yağıyor;tira vento|rüzgar esiyor;ramo|dal;radice|kök;seme|tohum;rosa|gül;prato|çayır;sentiero|patika;roccia|kaya",A2:"gennaio|ocak;febbraio|şubat;marzo|mart;aprile|nisan;maggio|mayıs;giugno|haziran;luglio|temmuz;agosto|ağustos;settembre|eylül;ottobre|ekim;novembre|kasım;dicembre|aralık;previsioni del tempo|hava tahmini;grado|derece;umidità|nem;gelo|don;ghiaccio|buz;grandine|dolu;brezza|esinti;caldo afoso|bunaltıcı sıcak;onda|dalga;marea|gelgit;riva|kıyı şeridi;ruscello|dere;stagno|gölet;palude|bataklık;sorgente|kaynak;pozzo|kuyu",B1:"scirocco|sıcak güney rüzgarı;uragano|kasırga;tornado|hortum;valanga|çığ;frana|heyelan;eruzione|volkan patlaması;maremoto|deniz depremi;tsunami|tsunami;ondata di caldo|sıcak hava dalgası;ondata di freddo|soğuk hava dalgası;allerta meteo|meteorolojik uyarı;protezione civile|sivil koruma;evacuazione|tahliye;danni|hasarlar;emergenza|acil durum;soccorso|kurtarma;parco nazionale|milli park;riserva naturale|doğa rezervi;sentiero escursionistico|yürüyüş parkuru;flora|bitki örtüsü;fauna|hayvan toplulukları;vegetazione|bitkisel örtü",B2:"emissioni|emisyonlar;anidride carbonica|karbondioksit;combustibili fossili|fosil yakıtlar;energia solare|güneş enerjisi;energia eolica|rüzgar enerjisi;pannelli solari|güneş panelleri;impatto ambientale|çevresel etki;sviluppo sostenibile|sürdürülebilir kalkınma;economia circolare|döngüsel ekonomi;raccolta differenziata|ayrıştırılmış toplama;compostaggio|kompostlama;discarica|çöp sahası;inceneritore|yakma tesisi;bonifica|arındırma;falda acquifera|yeraltı su tabakası;erosione|erozyon;desertificazione|çölleşme;specie protette|korunan türler;aree protette|korunan alanlar;cambiamento climatico|iklim değişikliği"});
+addW("Hayvanlar",{A1:"cucciolo|yavru;cagnolino|küçük köpek;gattino|yavru kedi;pulcino|civciv;gallo|horoz;oca|kaz;tacchino|hindi;agnello|kuzu;toro|boğa;vitello|buzağı;cervo|geyik;lepre|yaban tavşanı;scoiattolo|sincap;riccio|kirpi;pappagallo|papağan;canarino|kanarya;criceto|hamster;pesce rosso|japon balığı;pony|midilli;gambero|karides;cammello|deve;panda|panda;canguro|kanguru;pinguino|penguen;orsetto|küçük ayı",A2:"lucertola|kertenkele;pipistrello|yarasa;cicala|ağustosböceği;grillo|cırcırböceği;coccinella|uğur böceği;libellula|yusufçuk;vespa|eşek arısı;calabrone|büyük eşek arısı;scarafaggio|hamamböceği;lumaca|salyangoz;verme|solucan;medusa|denizanası;polpo|ahtapot;granchio|yengeç;aragosta|ıstakoz;cozza|midye;ostrica|istiridye;tonno|ton balığı;salmone|somon;trota|alabalık;anguilla|yılan balığı;foca|fok;ippopotamo|su aygırı;rinoceronte|gergedan;gorilla|goril;leopardo|leopar;ghepardo|çita;iena|sırtlan;sciacallo|çakal",B1:"cinghiale|yaban domuzu;daino|alageyik;capriolo|karaca;camoscio|dağ keçisi;stambecco|alp dağ keçisi;marmotta|dağ sıçanı;castoro|kunduz;lontra|su samuru;tasso|porsuk;faina|ağaç sansarı;donnola|gelincik;istrice|oklu kirpi;pernice|keklik;fagiano|sülün;cigno|kuğu;airone|balıkçıl;cicogna|leylek;rondine|kırlangıç;passero|serçe;piccione|güvercin;corvo|karga;falco|şahin;avvoltoio|akbaba;usignolo|bülbül",B2:"habitat|yaşam alanı;catena alimentare|besin zinciri;specie in via di estinzione|nesli tükenmekte olan tür;specie invasiva|istilacı tür;specie autoctona|yerli tür;bracconaggio|kaçak avcılık;caccia|avcılık;randagismo|sokak hayvanları sorunu;canile|köpek barınağı;gattile|kedi barınağı;microchip|mikroçip;anagrafe canina|köpek kayıt sistemi;veterinario|veteriner;ambulatorio veterinario|veteriner kliniği;zoonosi|zoonoz;adozione|sahiplenme;maltrattamento|kötü muamele;benessere animale|hayvan refahı;pascolo|otlak;apicoltura|arıcılık"});
+addW("Moda",{A1:"colore|renk;rosso|kırmızı;blu|mavi;verde|yeşil;giallo|sarı;nero|siyah;bianco|beyaz;grigio|gri;marrone|kahverengi;rosa|pembe;arancione|turuncu;viola|mor;nuovo|yeni;vecchio|eski;lungo|uzun;corto|kısa;largo|bol;stretto|dar;piccolo|küçük;grande|büyük;bello|güzel;prezzo|fiyat;negozio|mağaza;cassa|kasa;scontrino|fiş;sconto|indirim",A2:"giubbotto|mont;piumino|şişme mont;gilet|yelek;tailleur|kadın takım;completo|erkek takım;tuta|eşofman;scarpe da ginnastica|spor ayakkabı;scarpe col tacco|topuklu ayakkabı;ciabatte|terlik;infradito|parmak arası terlik;mocassini|mokasen;pantaloncini|şort;bermuda|bermuda;gonna lunga|uzun etek;vestito da sera|abiye;abito da sposa|gelinlik;reggiseno|sütyen;mutande|külot;collant|külotlu çorap;vestaglia|sabahlık;grembiule|önlük;uniforme|üniforma;berretto|bere;foulard|fular;fazzoletto|mendil;ombrello|şemsiye;portafoglio|cüzdan;zaino|sırt çantası",B1:"numero di scarpe|ayakkabı numarası;vestibilità|kalıp;aderente|vücuda oturan;ampio|geniş;attillato|dar kesim;scollato|dekolteli;a maniche lunghe|uzun kollu;a maniche corte|kısa kollu;senza maniche|kolsuz;a righe|çizgili;a quadri|kareli;a pois|puantiyeli;fantasia|desenli;tinta unita|düz renk;stampa|baskı;firmato|markalı;di marca|markalı;falso|sahte;originale|orijinal;saldo|indirim;cambio|değişim;reso|iade;vetrina|vitrin",B2:"taglio|kesim;cucitura|dikiş;orlo|etek ucu;imbottitura|dolgu;pieghe|pliseler;applicazione|aplik;passamaneria|şerit süs;merletto|dantel;velluto|kadife;raso|saten;jersey|jarse;denim|denim;tweed|tvit;cashmere|kaşmir;mohair|moher;pelliccia|kürk;pelle scamosciata|süet;tessuto tecnico|teknik kumaş;moda sostenibile|sürdürülebilir moda;fast fashion|hızlı moda;alta moda|haute couture;stilista|moda tasarımcısı;passerella|podyum"});
+addW("Hobi",{A1:"tempo libero|boş zaman;hobby|hobi;divertimento|eğlence;festa|parti;gita|gezi;picnic|piknik;barbecue|mangal;parco|park;piscina|havuz;stadio|stadyum;campo da calcio|futbol sahası;palla|top;racchetta|raket;pattini|paten;pista|pist;giocattolo|oyuncak;bambola|bebek;macchinina|oyuncak araba;fumetto|çizgi roman;rivista|dergi;giornale|gazete;radio|radyo;canzone|şarkı;cantante|şarkıcı;ballerino|dansçı",A2:"calcetto|halı saha;corsa campestre|kros;jogging|jogging;maratona|maraton;ciclismo|bisiklet sporu;equitazione|binicilik;pattinaggio|buz pateni;snowboard|snowboard;surf|sörf;canottaggio|kürek;pugilato|boks;judo|judo;karate|karate;arti marziali|dövüş sanatları;ginnastica|jimnastik;pesi|ağırlıklar;stretching|esneme;pilates|pilates;ping pong|masa tenisi;bowling|bowling;biliardo|bilardo;dama|dama;domino|domino;giochi da tavolo|masa oyunları;cruciverba|çengel bulmaca;sudoku|sudoku;karaoke|karaoke;discoteca|diskotek;pub|pub",B1:"strumento musicale|müzik aleti;violino|keman;batteria|davul;flauto|flüt;tromba|trompet;coro|koro;orchestra|orkestra;band|müzik grubu;spettacolo|gösteri;scultura|heykel;ceramica|seramik;cucito|dikiş;uncinetto|tığ işi;falegnameria|ağaç işçiliği;fai da te|kendin yap;astronomia|astronomi;escursionismo|doğa yürüyüşü;trekking|trekking;arrampicata|tırmanma;parapendio|yamaç paraşütü;canoa|kano",B2:"collezionismo|koleksiyonculuk;filatelia|pul koleksiyonculuğu;numismatica|nümismatik;antiquariato|antikacılık;mercatino|bit pazarı;fiera|fuar;circolo|kulüp;associazione culturale|kültür derneği;corso serale|akşam kursu;laboratorio creativo|yaratıcı atölye;rievocazione storica|tarihî canlandırma;gioco di ruolo|rol yapma oyunu;streaming|canlı yayın;podcast|podcast;blog|blog;social network|sosyal ağ;hobbista|hobiyle uğraşan;dilettante|amatör;professionista|profesyonel"});
+addW("Adalet",{A1:"giustizia|adalet;ordine|düzen;sicurezza|güvenlik;pericolo|tehlike;allarme|alarm;aiuto|yardım;numero di emergenza|acil numara;commissariato|karakol;poliziotto|polis;agente|görevli;guardia|bekçi;rapinatore|soyguncu;assassino|katil;bugia|yalan;verità|gerçek;colpa|suç/kusur;errore|hata;punizione|ceza;prigioniero|mahkum;detenuto|tutuklu;ordine pubblico|kamu düzeni;pace|barış;libertà|özgürlük;uguaglianza|eşitlik;legale|yasal;illegale|yasa dışı;vietato|yasak;obbligatorio|zorunlu",A2:"codice|kanun;codice della strada|trafik kanunu;infrazione|ihlal;contravvenzione|kabahat cezası;ammenda|para cezası;violazione|ihlal;accertamento|tespit;controllo|denetim;posto di blocco|kontrol noktası;etilometro|alkolmetre;patente sospesa|askıya alınmış ehliyet;ritiro della patente|ehliyetin alınması;punti sulla patente|ehliyet puanı;assicurazione obbligatoria|zorunlu sigorta;constatazione amichevole|kaza tespit tutanağı;testimonianza|tanıklık;dichiarazione|beyan;firma|imza;modulo|form;copia|kopya;originale|asıl;notaio|noter;atto|belge;certificato|belge;casellario giudiziale|adli sicil;fedina penale|sabıka kaydı;carichi pendenti|derdest dosyalar;residenza|ikamet;domicilio|oturum yeri",B1:"avvocato difensore|savunma avukatı;parte civile|müşteki taraf;parte lesa|mağdur taraf;accusa|iddia;difesa|savunma;giuria|jüri;giudice di pace|sulh hâkimi;sentenza di primo grado|ilk derece kararı;grado di giudizio|yargılama derecesi;rito|usul;patteggiamento|uzlaşmalı ceza;rinvio|erteleme;rinvio a giudizio|yargılamaya sevk;decreto|karar;ordinanza|ara karar;mandato|talimat;citazione|dava dilekçesi;notifica|tebligat;gratuito patrocinio|adli yardım;spese legali|avukatlık masrafları;mediazione|arabuluculuk;diffida|ihtar;sollecito|hatırlatma;ingiunzione|ödeme emri;pignoramento|haciz",B2:"giurisprudenza|içtihat;principio di legalità|kanunilik ilkesi;presunzione di innocenza|masumiyet karinesi;onere della prova|ispat yükü;legittima difesa|meşru müdafaa;dolo|kast;colpa grave|ağır kusur;responsabilità civile|hukuki sorumluluk;responsabilità penale|cezai sorumluluk;risarcimento danni|zarar tazmini;danno morale|manevi zarar;danno patrimoniale|maddi zarar;usucapione|zamanaşımıyla mülkiyet;successione|miras intikali;testamento|vasiyetname;eredità|miras;divorzio|boşanma;affidamento|velayet;alimenti|nafaka;amministrazione di sostegno|destek yönetimi"});
+addW("Zanaat",{A1:"fabbrica|fabrika;bottega|dükkan;negozio|mağaza;artigiano|zanaatkar;operaio|işçi;aiutante|yardımcı;capo|usta başı;maestro|usta;macchina|makine;strumento|alet;pezzo|parça;ferro|demir;acciaio|çelik;rame|bakır;alluminio|alüminyum;plastica|plastik;vetro|cam;gomma|lastik;stoffa|kumaş;pelle|deri;carta|kâğıt;cartone|karton;sabbia|kum;olio|yağ;benzina|benzin;chiave inglese|ingiliz anahtarı",A2:"metro|metre;metro a nastro|şerit metre;livella|su terazisi;squadra|gönye;pinza universale|kerpeten;tenaglia|pense/kerpeten;forbice|makas;taglierino|maket bıçağı;seghetto|el testeresi;sega circolare|daire testere;smerigliatrice|taşlama makinesi;avvitatore|vidalama makinesi;trapano a percussione|darbeli matkap;punta|matkap ucu;viti e bulloni|vida ve cıvata;rondella|rondela;tassello|dübel;graffa|zımba teli;nastro isolante|izole bant;nastro adesivo|koli bandı;cavo|kablo;prolunga|uzatma kablosu;lampadina|ampul;fusibile|sigorta;tubo|boru;raccordo|bağlantı parçası;guarnizione|conta;scaletta|küçük merdiven",B1:"saldatrice|kaynak makinesi;fresatrice|freze makinesi;tornio|torna;lucidatrice|parlatıcı makine;compressore|kompresör;generatore|jeneratör;carrello elevatore|forklift;gru|vinç;impalcatura|iskele;betoniera|beton mikseri;pala|kürek;piccone|kazma;carriola|el arabası;casco|kask;guanti da lavoro|iş eldiveni;occhiali protettivi|koruyucu gözlük;tuta da lavoro|iş tulumu;scarpe antinfortunistiche|iş ayakkabısı;cassetta degli attrezzi|alet çantası;banco|tezgah;morsa|mengene;incudine|örs;fucina|demirci ocağı;forno|fırın;tornitore|tornacı",B2:"lavorazione artigianale|el işçiliği;tecnica|teknik;fatto a mano|el yapımı;pezzo unico|tek parça;serie limitata|sınırlı seri;prototipo|prototip;disegno tecnico|teknik çizim;tolleranza|tolerans;precisione|hassasiyet;finitura|yüzey işlemi;patina|patina;verniciatura|boyama;placcatura|kaplama;tempra|sertleştirme;fusione|döküm;stampo|kalıp;intarsio|kakma;restauro|restorasyon;bottega artigiana|zanaat atölyesi;albo degli artigiani|esnaf sicili"});
+const IRX={},IRC={};`essere|sono,sei,è,siamo,siete,sono|sar|stato|E
+avere|ho,hai,ha,abbiamo,avete,hanno|avr|avuto|A
+fare|faccio,fai,fa,facciamo,fate,fanno|far|fatto|A
+andare|vado,vai,va,andiamo,andate,vanno|andr|andato|E
+venire+|vengo,vieni,viene,veniamo,venite,vengono|verr|venuto|E
+stare|sto,stai,sta,stiamo,state,stanno|star|stato|E
+dire|dico,dici,dice,diciamo,dite,dicono|dir|detto|A
+vedere|-|vedr|visto|A
+sapere|so,sai,sa,sappiamo,sapete,sanno|sapr|saputo|A
+potere|posso,puoi,può,possiamo,potete,possono|potr|potuto|A
+volere|voglio,vuoi,vuole,vogliamo,volete,vogliono|vorr|voluto|A
+dovere|devo,devi,deve,dobbiamo,dovete,devono|dovr|dovuto|A
+dare|do,dai,dà,diamo,date,danno|dar|dato|A
+bere|bevo,bevi,beve,beviamo,bevete,bevono|berr|bevuto|A
+uscire+|esco,esci,esce,usciamo,uscite,escono|-|uscito|E
+salire|salgo,sali,sale,saliamo,salite,salgono|-|salito|E
+scegliere|scelgo,scegli,sceglie,scegliamo,scegliete,scelgono|-|scelto|A
+cogliere+|colgo,cogli,coglie,cogliamo,cogliete,colgono|-|colto|A
+togliere|tolgo,togli,toglie,togliamo,togliete,tolgono|-|tolto|A
+rimanere|rimango,rimani,rimane,rimaniamo,rimanete,rimangono|rimarr|rimasto|E
+morire|muoio,muori,muore,moriamo,morite,muoiono|-|morto|E
+nascere|-|-|nato|E
+crescere|-|-|cresciuto|E
+cadere+|-|cadr|caduto|E
+tenere+|tengo,tieni,tiene,teniamo,tenete,tengono|terr|tenuto|A
+porre+|pongo,poni,pone,poniamo,ponete,pongono|porr|posto|A
+durre+|duco,duci,duce,duciamo,ducete,ducono|durr|dotto|A
+trarre+|traggo,trai,trae,traiamo,traete,traggono|trarr|tratto|A
+scrivere+|-|-|scritto|A
+leggere+|-|-|letto|A
+reggere+|-|-|retto|A
+cludere+|-|-|cluso|A
+chiudere|-|-|chiuso|A
+cidere+|-|-|ciso|A
+dividere+|-|-|diviso|A
+ridere+|-|-|riso|A
+accendere+|-|-|acceso|A
+spegnere|spengo,spegni,spegne,spegniamo,spegnete,spengono|-|spento|A
+prendere+|-|-|preso|A
+rendere+|-|-|reso|A
+tendere+|-|-|teso|A
+pandere+|-|-|panso|A
+mettere+|-|-|messo|A
+chiedere+|-|-|chiesto|A
+spondere+|-|-|sposto|A
+nascondere|-|-|nascosto|A
+correre+|-|-|corso|A
+discutere|-|-|discusso|A
+perdere|-|-|perso|A
+spendere|-|-|speso|A
+vivere+|-|vivr|vissuto|A
+rompere+|-|-|rotto|A
+piangere+|-|-|pianto|A
+vincere+|-|-|vinto|A
+pingere+|-|-|pinto|A
+giungere+|-|-|giunto|A
+tinguere+|-|-|tinto|A
+liggere+|-|-|litto|A
+frangere+|-|-|franto|A
+struggere+|-|-|strutto|A
+volgere+|-|-|volto|A
+solvere+|-|-|solto|A
+primere+|-|-|presso|A
+muovere+|-|-|mosso|A
+scuotere+|-|-|scosso|A
+assumere+|-|-|assunto|A
+sistere+|-|-|sistito|A
+esistere|-|-|esistito|E
+dipendere|-|-|dipeso|E
+emergere|-|-|emerso|E
+erodere|-|-|eroso|A
+fungere|-|-|funto|A
+esigere|-|-|esatto|A
+friggere|-|-|fritto|A
+godere|-|godr|-|A
+scendere|-|-|sceso|E
+succedere|-|-|successo|E
+accorgere|-|-|accorto|E
+sedere|siedo,siedi,siede,sediamo,sedete,siedono|-|seduto|E
+piacere|piaccio,piaci,piace,piacciamo,piacete,piacciono|-|piaciuto|E
+parire+|paio,pari,pare,pariamo,parite,paiono|-|parso|E
+prire+|-|-|perto|A
+ffrire+|-|-|fferto|A
+riempire|riempio,riempi,riempie,riempiamo,riempite,riempiono|-|riempito|A
+compiere|compio,compi,compie,compiamo,compite,compiono|-|compiuto|A
+adempiere|adempio,adempi,adempie,adempiamo,adempite,adempiono|-|adempiuto|A
+cuocere|cuocio,cuoci,cuoce,cuociamo,cuocete,cuociono|-|cotto|A
+esimere|-|-|esentato|A`.split("\n").forEach(l=>{const q=l.split("|"),o={p:q[1]==="-"?null:q[1].split(","),f:q[2]==="-"?null:q[2],pp:q[3]==="-"?null:q[3],a:q[4]};if(q[0].endsWith("+"))IRC[q[0].slice(0,-1)]=o;else IRX[q[0]]=o});
+const ICK=Object.keys(IRC).sort((a,b)=>b.length-a.length);
+const NI=/(prire|ffrire|dormire|partire|sentire|seguire|servire|mentire|vestire|vertire|bollire|fuggire|cucire)$/;
+const ESS=/^(arrivare|entrare|tornare|ritornare|restare|partire|ripartire|diventare|sembrare|bastare|servire|costare|durare|mancare|bisognare|occorrere|incorrere|capitare|guarire|fuggire|sparire|piovere|nevicare)$/;
+const IMP=/^(piovere|nevicare|succedere|accadere|avvenire|capitare|bisognare|occorrere)$/;
+const PR=["io","tu","lui/lei","noi","voi","loro"],RF=["mi","ti","si","ci","vi","si"],AVX=["ho","hai","ha","abbiamo","avete","hanno"],ESX=["sono","sei","è","siamo","siete","sono"],FE=["ò","ai","à","emo","ete","anno"];
+function conj(v){
+  const rf=v.endsWith("si"),inf=rf?(/orsi$/.test(v)?v.slice(0,-3)+"rre":v.slice(0,-2)+"e"):v;
+  let e=IRX[inf],pre="";
+  if(!e){for(const k of ICK){if(inf.endsWith(k)){e=IRC[k];pre=inf.slice(0,-k.length);break}}}
+  const ty=inf.slice(-3),b=inf.slice(0,-3),hg=/[cg]$/.test(b),bi=/i$/.test(b);
+  let p;
+  if(e&&e.p)p=e.p.map(x=>pre+x);
+  else if(ty==="are")p=[b+"o",hg?b+"hi":bi?b:b+"i",b+"a",hg?b+"hiamo":bi?b+"amo":b+"iamo",b+"ate",b+"ano"];
+  else if(ty==="ere")p=[b+"o",b+"i",b+"e",b+"iamo",b+"ete",b+"ono"];
+  else p=NI.test(inf)?[b+"o",b+"i",b+"e",b+"iamo",b+"ite",b+"ono"]:[b+"isco",b+"isci",b+"isce",b+"iamo",b+"ite",b+"iscono"];
+  let fs;
+  if(e&&e.f)fs=pre+e.f;
+  else if(ty==="are")fs=hg?b+"her":/[cg]i$/.test(b)&&b!=="sci"?b.slice(0,-1)+"er":b+"er";
+  else fs=inf.slice(0,-1);
+  const pp=e&&e.pp?pre+e.pp:ty==="are"?b+"ato":ty==="ere"?(/sc$/.test(b)?b+"iuto":b+"uto"):b+"ito";
+  const es=rf||ESS.test(inf)||!!(e&&e.a==="E"),imp=IMP.test(inf);
+  const pa=i=>es?(i<3?pp.slice(0,-1)+"o/a":pp.slice(0,-1)+"i/e"):pp,pf=i=>rf?RF[i]+" ":"";
+  const mk=f=>PR.map((s,i)=>imp&&i!==2?null:`${s} ${f(i)}`);
+  return{irr:!!e,pres:mk(i=>pf(i)+p[i]),pas:mk(i=>pf(i)+(es?ESX[i]:AVX[i])+" "+pa(i)),fut:mk(i=>pf(i)+fs+FE[i])};
+}
+let fsq="";
+function fzRows(){const q=fsq.trim().toLowerCase(),L=q?Object.keys(VL).flatMap(l=>VL[l]):VL[vl];return L.filter(v=>!q||v[0].includes(q)||v[1].toLowerCase().includes(q)).slice(0,300).map(v=>`<button class="row" data-v="fzv:${v[0]}:🕐"><span class="tx"><b>${v[0]}</b><small>${v[1]}</small></span><span class="go">›</span></button>`).join("")||`<p class="info"><span>Sonuç yok</span></p>`}
+function fzList(){return`<button class="back" data-b="1">‹ Geri</button><h3>Fiil zamanları</h3><div class="lv" role="tablist">${Object.keys(VL).map(l=>`<button data-lv="${l}" role="tab" aria-selected="${l===vl}">${l}<small>${VL[l].length}</small></button>`).join("")}</div><input id="fs" class="srch" placeholder="Fiil ara (örn. andare, gitmek)" value="${esc(fsq)}" autocomplete="off"><div id="fzl">${fzRows()}</div>`}
+function fzDetail(v){
+  const c=conj(v),tr=(Object.values(VL).flat().find(x=>x[0]===v)||[])[1]||"";
+  const T=[["Presente","Şimdiki zaman",c.pres],["Passato prossimo","Geçmiş zaman",c.pas],["Futuro semplice","Gelecek zaman",c.fut]];
+  return`<button class="back" data-b="1">‹ Fiiller</button><h3>${esc(v)}</h3><p class="info"><span>${esc(tr)} · ${c.irr?"Düzensiz fiil":"Kurallı fiil"}</span></p>`+T.map(t=>`<div class="card cj"><b>${t[0]}</b> <small>${t[1]}</small>${t[2].map(x=>x?`<div class="cl"><span>${esc(x)}</span><button class="ic mini" data-sp="${esc(x)}" aria-label="Dinle">🔊</button></div>`:"").join("")}</div>`).join("")+`<p class="info"><span>Çekimler kurallara göre otomatik üretildi, nadir istisnalar olabilir.</span></p>`;
+}
+const fmtT=n=>Math.floor(n/60)+":"+String(n%60).padStart(2,"0");
+const nzp=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z ]/g,"").trim();
+const learnedPool=src=>wordsOf("*").filter(w=>src==="hard"?S.hard[wkey(w)]>0:S.vk[wkey(w)]&&(src==="all"||S.ld[wkey(w)]===TD));
+function zorList(){
+  const L=wordsOf("*").filter(w=>S.hard[wkey(w)]>0).sort((a,b)=>S.hard[wkey(b)]-S.hard[wkey(a)]);
+  return`<button class="back" data-b="1">‹ Geri</button><h3>Zor kelimeler</h3>`+(L.length?`<p class="info"><span>${L.length} kelime. Yanlış yaptıkça artar, doğru bildikçe azalır.</span></p>`+L.map(w=>`<div class="row"><span class="tx"><b>${esc(w.i)}</b><small>${esc(w.t)} · ${esc(w.c)}</small></span><button class="ic" data-sp="${esc(w.i)}" aria-label="Dinle">🔊</button><button class="ic" data-hx="${esc(wkey(w))}" aria-label="Listeden çıkar">✕</button></div>`).join("")+`<div class="pbar"><button class="t3 a" data-ses="zor"><span style="flex:1;text-align:center">Zor kelimeleri çalış</span></button></div>`:`<div class="empty"><span class="ib" style="--h:25">⛰️</span><p>Henüz zor kelimen yok. Yanlış yaptığın kelimeler burada toplanır.</p></div>`);
+}
+function pmSetup(m){
+  const src=S.psrc||"today",pool=learnedPool(src),max=Math.min(15,pool.length);S.pn=Math.max(1,Math.min(S.pn||10,max||1));
+  return`<button class="back" data-b="1">✕ Kapat</button><div class="empty"><span class="ib" style="--h:${m[2]}">${m[1]}</span><h3>${m[0]}</h3><p>Pratik yapmanız gereken kelimeler aşağıdaki tercihlerinize göre otomatik seçilecektir.</p></div>
+  <div class="opt"><button data-psrc="today" aria-pressed="${src==="today"}">Bugün öğrendiklerim</button><button data-psrc="all" aria-pressed="${src==="all"}">Tüm öğrendiklerim</button><button data-psrc="hard" aria-pressed="${src==="hard"}">Zor kelimeler</button></div>`
+  +(max?`<b>Kelime sayısı <span id="pn">${S.pn}/${max}</span></b><input type="range" id="prng" min="1" max="${max}" value="${S.pn}" style="width:100%;margin:14px 0"><p class="info"><span>${pool.length} uygun kelime</span></p>`:`<p class="info"><span>${src==="today"?"Bugün henüz kelime öğrenmedin. Öğren sekmesinden yeni kelime öğren ya da Tüm öğrendiklerim seç.":src==="hard"?"Zor kelimen yok. Harika!":"Henüz öğrenilmiş kelime yok."}</span></p>`)
+  +`<div class="pbar"><button class="t3 a" data-pm="${m[0]}" ${max?"":"disabled"}><span style="flex:1;text-align:center">Başla</span></button></div>`;
+}
+function startPm(name){
+  const pool=shuf(learnedPool(S.psrc||"today")).slice(0,S.pn||10);if(!pool.length)return;
+  SS={practice:true,mode:name,sel:pool,n:pool.length,st:"quiz",q:[],qi:0,typed:[],lock:false,si:0,paused:false,el:0};
+  if(name==="Meditasyon"||name==="Slayt Gösterisi"){SS.st=name==="Meditasyon"?"med":"slide";if(SS.st==="med")startAmb();medStep();return}
+  const lng=w=>w.i.replace(/ /g,"").length>14,pc=w=>EM[w.i]&&distr(w,1,true).length>0;
+  const kind={"Dinleme":w=>pc(w)?"pic":"ls","Telaffuz":()=>"say","Ses Kayıt":()=>"rec","Yazma":w=>lng(w)?"it":"write","Görsel Testi":w=>EM[w.i]?(pc(w)&&Math.random()<.5?"pic":"it"):"tr","Çeviri Testi":()=>"tr","Ters Çeviri":()=>"rv"}[name];
+  SS.q=shuf(pool).map(w=>({k:kind(w),w}));
+  SS.q.forEach(it=>{if(it.k==="pic")it.o=shuf([it.w,distr(it.w,1,true)[0]])});
+  paintSes();
+}
+function medStep(){
+  const s=SS;if(!s||(s.st!=="med"&&s.st!=="slide"))return;
+  if(s.paused){s.tm=setTimeout(medStep,500);return}
+  const w=s.sel[s.si];s.flip=false;paintSes();speak(w.i);
+  s.tm2=setTimeout(()=>{if(SS===s&&!s.paused){s.flip=true;paintSes()}},s.st==="med"?0:2200);
+  s.tm=setTimeout(()=>{if(SS!==s)return;s.si=(s.si+1)%s.sel.length;medStep()},s.st==="med"?7000:5200);
+}
+let AC=null,AI=0,REC=null;
+function startAmb(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const n=AC.sampleRate*2,bf=AC.createBuffer(1,n,AC.sampleRate),d=bf.getChannelData(0);let l=0;for(let i=0;i<n;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.5}const sr=AC.createBufferSource();sr.buffer=bf;sr.loop=true;const f=AC.createBiquadFilter();f.type="lowpass";f.frequency.value=500;const g=AC.createGain();g.gain.value=.3;sr.connect(f);f.connect(g);g.connect(AC.destination);sr.start();AC.sr=sr;AI=setInterval(()=>{g.gain.value=.22+.12*Math.sin(Date.now()/2500)},200)}catch(e){}}
+function stopAmb(){try{clearInterval(AI);if(AC&&AC.sr){AC.sr.stop();AC.sr=null}}catch(e){}}
+async function recToggle(it){
+  if(REC&&REC.state==="recording"){REC.stop();return}
+  try{const st=await navigator.mediaDevices.getUserMedia({audio:true}),ch=[];REC=new MediaRecorder(st);REC.ondataavailable=e=>ch.push(e.data);REC.onstop=()=>{st.getTracks().forEach(t=>t.stop());it.url=URL.createObjectURL(new Blob(ch));paintSes()};REC.start();paintSes()}catch(e){it.err="Mikrofon bu görünümde kullanılamıyor.";paintSes()}
+}
+setInterval(()=>{if(SS&&SS.practice&&!document.hidden&&!SS.paused){S.secs[SS.mode]=(S.secs[SS.mode]||0)+1;SS.el=(SS.el||0)+1;if(S.secs[SS.mode]%10===0)save();const t=document.getElementById("mtm");if(t)t.textContent=fmtT(SS.el)}},1000);
+document.addEventListener("input",e=>{if(e.target.id==="prng"){S.pn=+e.target.value;const m=document.getElementById("pn");if(m)m.textContent=S.pn+"/"+e.target.max;save()}else if(e.target.id==="fs"){fsq=e.target.value;const l=document.getElementById("fzl");if(l)l.innerHTML=fzRows()}});
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const mk=t=>{const lv=S.pl==="all"?["A1","A2","B1","B2"]:[S.pl];return lv.flatMap(l=>TW[t][l].map(v=>[v[0],v[1],l])).filter(v=>!S.vk[t+"|"+v[0]])};
+let P={t:"",d:[],i:0,fl:false,ok:0,no:0};
+function topic(t){
+  const bk=`<button class="back" data-b="1">‹ Geri</button><h3>${t}</h3>`;
+  if(S.lang!=="it")return bk+`<div class="empty"><p>Kelimeler şimdilik sadece İtalyanca için ekli. Üstten dili İtalyanca yap.</p></div>`;
+  const D=TW[t],L=D[vl],k=L.filter(v=>S.vk[t+"|"+v[0]]).length;
+  return bk+`<div class="lv" role="tablist">${Object.keys(D).map(l=>`<button data-lv="${l}" role="tab" aria-selected="${l===vl}">${l}<small>${D[l].length}</small></button>`).join("")}</div><p class="info"><span>${k} / ${L.length} öğrenildi</span></p>`+L.map(v=>`<div class="row"><button class="ck${S.vk[t+"|"+v[0]]?" on":""}" data-kn="${t}|${v[0]}" aria-label="Öğrendim">✓</button><span class="tx"><b>${v[0]}</b><small>${v[1]}</small></span><button class="ic" data-sp="${v[0]}" aria-label="Dinle">🔊</button></div>`).join("")+`<div class="pbar"><button class="t3 a" data-v="prat:${t}:🎯"><span style="flex:1;text-align:center">Pratik yap</span></button></div>`;
+}
+function setup(t){
+  const av=mk(t).length;
+  return`<button class="back" data-b="1">‹ Geri</button><h3>Pratik yap</h3><p class="info"><span>${t}: ${av} öğrenilmemiş kelime</span></p>
+  <b>Günde kaç kelime?</b><div class="opt">${[5,10,15,20].map(n=>`<button data-cnt="${n}" aria-pressed="${n==S.cnt}">${n}</button>`).join("")}</div>
+  <b>Seviye</b><div class="opt">${["all","A1","A2","B1","B2"].map(l=>`<button data-pl="${l}" aria-pressed="${l===S.pl}">${l==="all"?"Tümü":l}</button>`).join("")}</div>
+  <button class="t3 b" data-sess="${t}" ${av?"":"disabled"}><span style="flex:1;text-align:center">Öğrenmeye başla</span></button><button class="back" data-start="${t}" ${av?"":"disabled"}>Hızlı kartlar (kaydır)</button>`;
+}
+function card(){
+  const c=P.d[P.i];
+  if(!c)return`<div class="empty"><span class="ib" style="--h:150">🎉</span><h3>Set tamamlandı</h3><p>${P.ok} kelime öğrenildi, ${P.no} kelime geçildi.</p></div><button class="t3 a" data-v="prat:${P.t}:🎯"><span style="flex:1;text-align:center">Yeni set</span></button><button class="back" data-b="1">Konuya dön</button>`;
+  return`<button class="back" data-b="1">‹ Geri</button><div class="mt"><span>${P.t} · ${c[2]}</span><span>${P.i+1} / ${P.d.length}</span></div>
+  <div class="fc" id="cd" tabindex="0" role="button" aria-label="Kartı çevir"><div class="fw">${P.fl?c[1]:c[0]}</div><small>${P.fl?"Türkçesi":"Çevirmek için dokun"}</small></div>
+  <p class="info" style="justify-content:center"><span>← sola: geç · sağa: öğrendim →</span></p>
+  <div class="row2"><button class="t3 no" data-ans="0">‹ Geç</button><button class="ic" data-sp="${c[0]}" aria-label="Dinle">🔊</button><button class="t3 yes" data-ans="1">Öğrendim ›</button></div>`;
+}
+function ans(ok){
+  const c=P.d[P.i];if(!c)return;
+  if(ok){S.vk[P.t+"|"+c[0]]=true;P.ok++}else P.no++;
+  P.i++;P.fl=false;save();render();const n=P.d[P.i];if(n)speak(n[0]);
+}
+function learned(){
+  let h=`<button class="back" data-b="1">‹ Geri</button><h3>Öğrendiklerim</h3>`,any=false;
+  for(const t in TW){const L=Object.values(TW[t]).flat().filter(v=>S.vk[t+"|"+v[0]]);if(!L.length)continue;any=true;
+    h+=`<p class="info"><b>${t} · ${L.length}</b></p>`+L.map(v=>`<div class="row"><span class="tx"><b>${v[0]}</b><small>${v[1]}</small></span><button class="ic" data-sp="${v[0]}" aria-label="Dinle">🔊</button><button class="ic" data-kn="${t}|${v[0]}" aria-label="Listeden çıkar">✕</button></div>`).join("")}
+  return h+(any?"":`<div class="empty"><p>Henüz öğrendiğin kelime yok. Kartlarda sağa kaydır.</p></div>`);
+}
+const bar=()=>`<div class="bar"><label class="pill"><b>${LG[S.lang][0]}</b><select id="lg" aria-label="Dil">${Object.keys(LG).map(k=>`<option value="${k}"${k==S.lang?" selected":""}>${LG[k][1]}</option>`).join("")}</select></label><button class="pill" data-v="profil:Profil:🙂">Profil <b>🇹🇷</b></button></div>`;
+const task=(c,ic,t,id)=>`<button class="t3 ${c}" data-ses="${id}"><span class="ico">${ic}</span>${t}<span class="n">0 / 5</span></button>`;
+function week(){
+  const d=new Date();d.setDate(d.getDate()+wo*7);const m=new Date(d);m.setDate(d.getDate()-((d.getDay()+6)%7));
+  const e=new Date(m);e.setDate(m.getDate()+6);const ds=[];
+  for(let i=0;i<7;i++){const x=new Date(m);x.setDate(m.getDate()+i);ds.push(x)}
+  return`<div class="wk"><button data-w="-1" aria-label="Önceki hafta">‹</button><span>${m.getDate()} ${MON[m.getMonth()]} – ${e.getDate()} ${MON[e.getMonth()]}</span><button data-w="1" aria-label="Sonraki hafta">›</button></div>
+  <div class="days">${["Pzt","Sal","Çar","Per","Cum","Cmt","Paz"].map(x=>`<div class="h">${x}</div>`).join("")}${ds.map(x=>{const k=fmt(x),on=S.days.includes(k);return`<button class="d${k===TD?" t":""}${on?" on":""}" ${on?`data-v="gun:${x.getDate()} ${MON[x.getMonth()]}:📅"`:"disabled"}>${x.getDate()}</button>`}).join("")}</div>`;
+}
+function learn(){
+  return bar()+task("a","🧠","Geçmişi tekrar et","tekrar")+task("b","🃏","Yeni kelimeler öğren","yeni")+
+  `<button class="row" data-ses="zor"><span class="ib" style="--h:25">⛰️</span><span class="tx"><b>Zor kelimeler</b><small>${Object.values(S.hard).filter(x=>x>0).length} kelime</small></span><span class="go">›</span></button>
+  <button class="row lock" data-v="hikaye:Günün hikayesi:✨"><span class="ib" style="--h:205">✨</span><span class="tx"><b>Günün hikayesi</b><small>Önceki görevi tamamla</small></span><span>🔒</span></button>
+  <h2>Öğrenme yolculuğu</h2><div class="card"><div class="st">
+  <div><span class="ib" style="--h:225">📊</span><b>${part()}%</b><span>katılım</span></div>
+  <div><span class="ib" style="--h:150">📅</span><b>${S.days.length}</b><span>aktif gün</span></div>
+  <div><span class="ib" style="--h:25">🔥</span><b>${streak()}</b><span>günlük seri!</span></div></div>
+  ${week()}<p class="info"><span>ⓘ</span><span>Aktif bir güne dokunarak o gün öğrendiğin kelimeleri görebilirsin.</span></p></div>`;
+}
+function practice(){
+  const tot=Object.values(S.secs).reduce((a,b)=>a+b,0),g=S.goal*60;
+  return`<h3>Pratik yap</h3><p class="info"><span>Bugün ${learnedPool("today").length} kelime öğrendin. Modlar öğrendiğin kelimelerle çalışır.</span></p>`+MODES.map(m=>`<button class="row" data-v="${m[0]}:${m[0]}:${m[1]}"><span class="ib" style="--h:${m[2]}">${m[1]}</span><span class="tx"><b>${m[0]}</b><small>⏱ ${S.secs[m[0]]||0} sn</small></span><span class="go">›</span></button>`).join("");
+}
+const SC=[["Serbest sohbet","💬","Aklına gelen her şeyi konuş"],["Kafede sipariş","☕","Barista ile konuş"],["Doktorda","🩺","Şikayetini anlat"],["İş görüşmesi","💼","Mülakat provası"],["Tamirhanede","🔧","Araba sorununu anlat"],["Kiralık ev","🏠","Ev sahibiyle konuş"],["Alışverişte","🛍️","Fiyat sor, pazarlık yap"],["Kendini tanıt","🙋","İlk tanışma sohbeti"]];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const mkChat=(sc,voice)=>({sc,m:[],busy:false,err:"",voice,buf:"",talk:false,tm:0});
+let chat=mkChat("",false),smp=null,dic=null;
+function say(t,cb){let d=false;const f=()=>{if(!d){d=true;cb&&cb()}};try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="it-IT";u.rate=.9;u.onend=f;u.onerror=f;speechSynthesis.speak(u)}catch(e){f()}setTimeout(f,Math.min(20000,1500+t.length*110))}
+function stories(){
+  return`<h3>AI Sohbet</h3><p class="info"><span>Yapay zekâ ile İtalyanca konuş. Hatalarını gösterir, doğrusunu yazar ve nedenini açıklar.</span></p>
+  <button class="t3 b" data-voice="Serbest sohbet"><span class="ico">🎙️</span>Canlı sesli sohbet</button>
+  <b>Seviye</b><div class="opt">${["A1","A2","B1","B2"].map(l=>`<button data-clv="${l}" aria-pressed="${l===S.clv}">${l}</button>`).join("")}</div>
+  <b>Yazılı sohbet konuları</b><div style="height:8px"></div>`
+  +SC.map((x,i)=>`<button class="row" data-sc="${x[0]}"><span class="ib" style="--h:${200+i*20}">${x[1]}</span><span class="tx"><b>${x[0]}</b><small>${x[2]}</small></span><span class="go">›</span></button>`).join("")
+  +`<button class="row lock" data-v="hikaye:Günün hikayesi:✨"><span class="ib" style="--h:205">✨</span><span class="tx"><b>Günün hikayesi</b><small>Yakında</small></span><span>🔒</span></button>`;
+}
+function chatView(){
+  return`<button class="back" data-b="1">‹ Geri</button><div class="cth"><h3>${esc(chat.sc)} · ${S.clv}</h3><div style="display:flex;gap:8px"><button class="ic" data-vmode="1" aria-label="${chat.voice?"Yazılı moda geç":"Sesli moda geç"}">${chat.voice?"⌨️":"🎙️"}</button><button class="ic" data-auto="1" aria-label="Sesli okuma">${S.auto?"🔊":"🔇"}</button></div></div><div id="msgs" class="msgs${chat.voice?" v":""}"></div>`+
+  (chat.voice?`<div class="vp"><div id="vs" class="vs"></div><button class="vbtn" id="vb" data-vm="1" aria-label="Mikrofon">🎙️</button></div>`
+  :`<div class="cin"><input id="ci" placeholder="İtalyanca yaz..." autocomplete="off" autocapitalize="off" aria-label="Mesaj"><button class="ic" id="mic" data-mic="1" aria-label="Konuş" ${dic?"":"hidden"}>🎤</button><button class="ic send" data-send="1" aria-label="Gönder">➤</button></div>`);
+}
+function setStatus(){
+  const vs=document.getElementById("vs"),vb=document.getElementById("vb");if(!vs)return;
+  const on=!!(dic&&dic.active());
+  vs.textContent=!dic?"Bu tarayıcıda sesli giriş yok. Yazılı moda geç.":chat.talk?"Konuşuyor…":chat.busy?"Düşünüyor…":on?"Dinliyorum… İtalyanca konuş":"Başlamak için mikrofona dokun";
+  if(vb){vb.textContent=on?"⏹":"🎙️";vb.classList.toggle("on",on)}
+}
+function paint(){
+  const el=document.getElementById("msgs");if(!el)return;
+  el.innerHTML=chat.m.map((m,i)=>{
+    if(m.r==="u"){
+      const f=m.fb;
+      return`<div class="bu">${esc(m.t)}</div>`+(f?(f.ok?`<div class="okb">✅ Cümlen doğru</div>`:`<div class="bf"><b>Doğrusu:</b> ${esc(f.right)} <button class="ic mini" data-sp="${esc(f.right)}" aria-label="Dinle">🔊</button>${f.errors.map(e=>`<div class="er">❌ ${esc(e.wrong)} → ✅ ${esc(e.right)}<br><small>${esc(e.why)}</small></div>`).join("")}</div>`):"");
+    }
+    return`<div class="ba"><div class="bt">${esc(m.it)}</div><div class="bb"><button class="ic" data-sp="${esc(m.it)}" aria-label="Dinle">🔊</button><button class="lk" data-tr="${i}">${m.show?"Gizle":"Türkçesi"}</button></div>${m.show?`<div class="bs">${esc(m.tr)}</div>`:""}</div>`}).join("")
+  +(chat.busy?`<div class="ba"><div class="bs">Yazıyor...</div></div>`:"")+(chat.err?`<p class="errm">${esc(chat.err)}</p>`:"");
+  setStatus();window.scrollTo(0,document.body.scrollHeight);
+}
+const INS=()=>`Sen sıcakkanlı bir İtalyanca konuşma partnerisin. Kullanıcı Türkçe konuşan bir öğrenci, seviyesi ${S.clv} (CEFR). Senaryo: ${chat.sc}. Kurallar: Sadece İtalyanca, seviyeye uygun basit cümlelerle en fazla 2 kısa cümle yaz ve her seferinde sohbeti sürdüren kısa bir soru sor. Kullanıcının SON mesajını dikkatle kontrol et (dilbilgisi, kelime, artikel, çekim, yazım). Kullanıcı Türkçe yazarsa niyet ettiği cümlenin doğru İtalyancasını right alanına yaz. Sadece şu JSON nesnesini döndür, başka hiçbir şey yazma: {"reply":"İtalyanca cevap","tr":"Türkçe çeviri","ok":true veya false,"right":"son mesajın tamamen doğru İtalyanca hâli, hata yoksa boş","errors":[{"wrong":"hatalı kısım","right":"doğrusu","why":"Türkçe kısa açıklama"}]}. İlk mesajda kullanıcı yazmadığı için ok true, errors boş olsun.`;
+function hist(){
+  const a=[{role:"user",content:INS()+"\n\nSohbeti başlat: kendini kısaca tanıt ve ilk soruyu sor."}];
+  chat.m.forEach(m=>a.push(m.r==="u"?{role:"user",content:m.t}:{role:"assistant",content:JSON.stringify({reply:m.it,tr:m.tr,ok:true,right:"",errors:[]})}));
+  return a;
+}
+async function ask(){
+  chat.busy=true;chat.err="";paint();
+  try{
+    if(!smp&&window.claude)smp=await claude.use("sample");
+    if(!smp)chat.err="Yapay zekâ bu görünümde kullanılamıyor. Sayfayı Claude içinde aç.";
+    else{
+      const r=await smp.json(hist(),{cache:false,modelTier:"quick"});
+      const last=chat.m[chat.m.length-1];
+      if(last&&last.r==="u"){const er=(Array.isArray(r.errors)?r.errors:[]).map(e=>({wrong:String(e.wrong||""),right:String(e.right||""),why:String(e.why||"")}));const rt=String(r.right||"");last.fb={ok:r.ok!==false&&!er.length&&!rt,right:rt,errors:er}}
+      const m={r:"a",it:String(r.reply||""),tr:String(r.tr||"")};chat.m.push(m);chat.busy=false;
+      if(chat.voice){chat.talk=true;paint();say(m.it,()=>setTimeout(()=>{chat.talk=false;setStatus()},700))}
+      else if(S.auto)speak(m.it);
+    }
+  }catch(e){chat.err=e&&e.code==="rate_limited"?"Çok hızlı gittin, biraz bekle.":e&&e.code==="not_granted"?"Yapay zekâ izni verilmedi.":"Bir sorun oldu, tekrar dene."}
+  chat.busy=false;paint();
+}
+function send(){const i=document.getElementById("ci"),t=i?i.value.trim():"";if(!t||chat.busy)return;i.value="";chat.m.push({r:"u",t});paint();ask()}
+function vsend(){const t=(chat.buf||"").trim();chat.buf="";if(!t||chat.busy||chat.talk)return;chat.m.push({r:"u",t});paint();ask()}
+function progress(){
+  return`<h3>Konular</h3><button class="row" data-v="ogr:Öğrendiklerim:✅"><span class="ib" style="--h:150">✅</span><span class="tx"><b>Öğrendiklerim</b><small>${Object.values(S.vk).filter(Boolean).length} kelime</small></span><span class="go">›</span></button><button class="row" data-v="fz:Fiil zamanları:🕐"><span class="ib" style="--h:200">🕐</span><span class="tx"><b>Fiil zamanları</b><small>Şimdiki, geçmiş, gelecek çekimleri</small></span><span class="go">›</span></button><button class="row" data-v="zor:Zor kelimeler:⛰️"><span class="ib" style="--h:25">⛰️</span><span class="tx"><b>Zor kelimeler</b><small>${Object.values(S.hard).filter(x=>x>0).length} kelime</small></span><span class="go">›</span></button>`+TOP.map((t,i)=>{const n=S.lang==="it"?Object.values(TW[t[0]]).flat():[],k=n.filter(v=>S.vk[t[0]+"|"+v[0]]).length;
+  return`<button class="row" data-v="konu:${t[0]}:${t[1]}"><span class="ib" style="--h:${t[2]}">${t[1]}</span><span class="tx"><span class="hd"><b>${t[0]}</b><small>${k} / ${n.length}</small></span><div class="prog"><i style="width:${n.length?k/n.length*100:0}%"></i></div></span></button>`}).join("");
+}
+function sub(){
+  const [id,t,ic]=view.split(":");
+  const PM=MODES.find(x=>x[0]===id);if(PM)return pmSetup(PM);
+  if(id==="zor")return zorList();
+  if(id==="fz")return fzList();
+  if(id==="fzv")return fzDetail(t);
+  if(id==="konu"&&TW[t])return topic(t);
+  if(id==="prat")return setup(t);
+  if(id==="kart")return card();
+  if(id==="ogr")return learned();
+  if(id==="chat")return chatView();
+  if(id==="profil")return`<button class="back" data-b="1">‹ Geri</button><h3>Profil</h3><div class="card"><b>Tema</b><div class="opt" id="th"><button data-th="auto">Otomatik</button><button data-th="light">Açık</button><button data-th="dark">Koyu</button></div><b>Günlük pratik hedefi</b><div class="opt">${[5,10,15,20].map(g=>`<button data-g="${g}" aria-pressed="${g==S.goal}">${g} dk</button>`).join("")}</div></div>`;
+  const msg=id==="gun"?"Bu gün için kayıtlı kelime yok.":id==="hikaye"?"Önce günlük görevleri tamamla.":"Kelimeler eklendiğinde burası çalışacak.";
+  return`<button class="back" data-b="1">‹ Geri</button><div class="empty"><span class="ib" style="--h:210">${ic}</span><h3>${t}</h3><p>Henüz kelime eklenmedi. ${msg}</p></div>`;
+}
+function render(){
+  const g=S.goal*60,tot=Object.values(S.secs).reduce((a,b)=>a+b,0),gm=Math.floor(tot/60);
+  $("app").innerHTML=view?sub():{learn,practice,stories,progress}[tab]();
+  const gl=$("goal");gl.hidden=view||tab!=="practice";
+  gl.innerHTML=`<div><span class="ib" style="--h:215">⏱️</span><span class="tx"><b>Günlük pratik hedefin</b><div class="prog"><i style="width:${Math.min(100,tot/g*100)}%"></i></div></span><span class="chip">${gm} / ${S.goal} dk</span></div>`;
+  $("nav").innerHTML=[["learn","📖","Öğren"],["practice","⚡","Pratik yap"],["stories","💬","AI Sohbet"],["progress","📈","İlerleme"]].map(n=>`<button data-n="${n[0]}" ${n[0]===tab?'aria-current="page"':""}><span>${n[1]}</span>${n[2]}</button>`).join("");
+  document.querySelectorAll("[data-th]").forEach(b=>b.setAttribute("aria-pressed",String((document.documentElement.dataset.theme||"auto")===b.dataset.th)));
+}
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button");if(!t)return;const d=t.dataset;
+  if(d.n){tab=d.n;view=null;scrollTo(0,0)}else if(d.v)view=d.v;else if(d.b){const [a,b]=(view||"").split(":");view=(a==="prat"||a==="kart")?"konu:"+b+":📚":a==="fzv"?"fz:Fiil zamanları:🕐":null}
+  else if(d.w)wo+=+d.w;
+  else if(d.g){S.goal=+d.g;save()}
+  else if(d.lv)vl=d.lv;
+  else if(d.kn){S.vk[d.kn]=!S.vk[d.kn];save()}
+  else if(d.cnt){S.cnt=+d.cnt;save()}
+  else if(d.pl){S.pl=d.pl;save()}
+  else if(d.start){P={t:d.start,d:shuf(mk(d.start).slice(0,S.cnt)),i:0,fl:false,ok:0,no:0};view="kart:"+d.start+":🎯";scrollTo(0,0);render();if(P.d[0])speak(P.d[0][0]);return}
+  else if(d.ans){ans(d.ans==="1");return}
+  else if(d.sa!==undefined){sesAct(d);return}
+  else if(d.pm){startPm(d.pm);return}
+  else if(d.hx){delete S.hard[d.hx];save()}
+  else if(d.psrc){S.psrc=d.psrc;save()}
+  else if(d.ses){openSes("*",d.ses==="yeni"?"new":d.ses==="zor"?"hard":"rev",true);return}
+  else if(d.sess){S.cnt=Math.min(S.cnt,20);openSes(d.sess,"new",false);return}
+  else if(d.clv){S.clv=d.clv;save()}
+  else if(d.sc){chat=mkChat(d.sc,false);view="chat:"+d.sc+":💬";scrollTo(0,0);render();ask();return}
+  else if(d.voice){chat=mkChat(d.voice,true);view="chat:"+d.voice+":🎙️";scrollTo(0,0);render();ask();return}
+  else if(d.vmode){if(!chat.voice&&!dic){chat.err="Bu tarayıcıda sesli giriş desteklenmiyor.";paint();return}chat.voice=!chat.voice;if(!chat.voice&&dic&&dic.active())dic.stop();try{speechSynthesis.cancel()}catch(x){}chat.talk=false;render();paint();return}
+  else if(d.vm){if(!dic)return;if(dic.active()){dic.stop()}else{try{speechSynthesis.cancel()}catch(x){}chat.talk=false;dic.start({language:"it"}).catch(()=>{})}return}
+  else if(d.auto){S.auto=!S.auto;save();t.textContent=S.auto?"🔊":"🔇";return}
+  else if(d.send){send();return}
+  else if(d.tr!==undefined){chat.m[+d.tr].show=!chat.m[+d.tr].show;paint();return}
+  else if(d.mic){if(dic.active())dic.stop();else dic.start({language:"it"}).catch(()=>{});return}
+  else if(d.sp){speak(d.sp);return}
+  else if(d.th){const r=document.documentElement;if(d.th==="auto")delete r.dataset.theme;else r.dataset.theme=d.th}
+  else return;
+  render();
+});
+document.addEventListener("change",e=>{if(e.target.id==="lg"){S.lang=e.target.value;save();render()}});
+const EM={};"mela:🍎;banana:🍌;arancia:🍊;limone:🍋;fragola:🍓;uva:🍇;pera:🍐;pesca:🍑;ciliegia:🍒;anguria:🍉;melone:🍈;patata:🥔;pomodoro:🍅;cipolla:🧅;carota:🥕;aglio:🧄;melanzana:🍆;peperone:🫑;funghi:🍄;pane:🍞;formaggio:🧀;uovo:🥚;latte:🥛;acqua:💧;caffè:☕;tè:🍵;vino:🍷;birra:🍺;pizza:🍕;pasta:🍝;spaghetti:🍝;riso:🍚;carne:🥩;pollo:🍗;pesce:🐟;gelato:🍦;torta:🍰;cioccolato:🍫;biscotto:🍪;miele:🍯;burro:🧈;sale:🧂;insalata:🥗;zuppa:🍲;panino:🥪;prosciutto:🥓;noce:🌰;cane:🐕;gatto:🐈;uccello:🐦;cavallo:🐴;mucca:🐄;pecora:🐑;gallina:🐔;lupo:🐺;volpe:🦊;orso:🐻;serpente:🐍;topo:🐭;coniglio:🐰;maiale:🐷;capra:🐐;asino:🫏;anatra:🦆;leone:🦁;tigre:🐯;elefante:🐘;scimmia:🐒;giraffa:🦒;zebra:🦓;farfalla:🦋;ape:🐝;mosca:🪰;zanzara:🦟;ragno:🕷️;formica:🐜;rana:🐸;tartaruga:🐢;delfino:🐬;balena:🐋;squalo:🦈;aquila:🦅;gufo:🦉;coccodrillo:🐊;pinguino:🐧;canguro:🦘;cammello:🐪;cigno:🦢;pipistrello:🦇;lumaca:🐌;polpo:🐙;granchio:🦀;aragosta:🦞;casa:🏠;letto:🛏️;divano:🛋️;sedia:🪑;porta:🚪;finestra:🪟;doccia:🚿;vasca:🛁;lampada:💡;chiave:🔑;specchio:🪞;televisore:📺;treno:🚆;autobus:🚌;macchina:🚗;nave:🚢;aereo:✈️;bicicletta:🚲;taxi:🚕;metropolitana:🚇;stazione:🚉;aeroporto:🛫;biglietto:🎫;valigia:🧳;passaporto:🛂;mappa:🗺️;albergo:🏨;tenda:⛺;benzina:⛽;semaforo:🚦;occhio:👁️;orecchio:👂;naso:👃;bocca:👄;dente:🦷;mano:✋;piede:🦶;braccio:💪;cuore:❤️;ospedale:🏥;medicina:💊;farmacia:💊;ambulanza:🚑;termometro:🌡️;febbre:🤒;scarpe:👟;stivali:🥾;cappello:🎩;occhiali:👓;orologio:⌚;anello:💍;collana:📿;borsa:👜;giacca:🧥;cappotto:🧥;sciarpa:🧣;guanti:🧤;cravatta:👔;camicia:👔;maglietta:👕;jeans:👖;pantaloni:👖;vestito:👗;ombrello:☂️;zaino:🎒;sole:☀️;luna:🌙;stella:⭐;nuvola:☁️;pioggia:🌧️;neve:❄️;vento:💨;fulmine:⚡;arcobaleno:🌈;albero:🌳;fiore:🌸;rosa:🌹;foglia:🍃;montagna:⛰️;vulcano:🌋;mare:🌊;spiaggia:🏖️;isola:🏝️;deserto:🏜️;fuoco:🔥;terra:🌍;pianeta:🪐;nebbia:🌫️;tornado:🌪️;libro:📚;quaderno:📓;penna:🖊️;matita:✏️;forbici:✂️;computer:💻;telefono:📞;ufficio:🏢;fabbrica:🏭;martello:🔨;sega:🪚;scala:🪜;corda:🪢;casco:⛑️;musica:🎵;chitarra:🎸;pianoforte:🎹;violino:🎻;tromba:🎺;batteria:🥁;calcio:⚽;tennis:🎾;pallacanestro:🏀;sci:⛷️;nuoto:🏊;teatro:🎭;cinema:🎬;fotografia:📷;scacchi:♟️;carte:🃏;puzzle:🧩;museo:🏛️;chiesa:⛪;castello:🏰;ponte:🌉;festa:🎉;regalo:🎁;compleanno:🎂;bambino:👶;neonato:👶;uomo:👨;donna:👩;ragazza:👧;famiglia:👪;nonno:👴;nonna:👵;medico:🧑‍⚕️;infermiere:🧑‍⚕️;poliziotto:👮;polizia:🚓;giudice:⚖️;banca:🏦;stipendio:💶;email:📧;lettera:✉️;pacco:📦;giornale:📰;radio:📻;mangiare:🍽️;bere:🥤;dormire:😴;correre:🏃;camminare:🚶;nuotare:🏊;volare:✈️;leggere:📖;scrivere:✍️;cantare:🎤;ballare:💃;giocare:🎮;cucinare:🍳;pulire:🧹;lavare:🧼;ridere:😂;piangere:😢;sognare:💭;telefonare:📱;viaggiare:🧳;pagare:💳;comprare:🛒;vendere:🏷️;aprire:🔓;chiudere:🔒;spegnere:🔌;tagliare:✂️;disegnare:🎨;fotografare:📸;sciare:⛷️;pescare:🎣;abbracciare:🤗;baciare:😘;salutare:👋;pregare:🙏;pensare:🤔;sorridere:🙂;gridare:📢".split(";").forEach(x=>{const p=x.split(":");EM[p[0]]=p[1]});
+const hue=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%360;return h};
+let SS=null;
+const wkey=w=>w.c+"|"+w.i;
+const wordsOf=t=>(t==="*"?Object.keys(TW):[t]).flatMap(c=>["A1","A2","B1","B2"].flatMap(l=>(TW[c][l]||[]).map(v=>({i:v[0],t:v[1],l,c}))));
+const uniq=(a,k)=>{const q=new Set();return a.filter(x=>!q.has(x[k])&&q.add(x[k]))};
+const sesEl=()=>{let e=document.getElementById("ses");if(!e){e=document.createElement("div");e.id="ses";document.body.appendChild(e)}return e};
+function closeSes(){if(SS){clearTimeout(SS.tm);clearTimeout(SS.tm2);if(SS.practice)save()}stopAmb();const e=document.getElementById("ses");if(e)e.remove();SS=null;try{speechSynthesis.cancel()}catch(x){}render()}
+function speakR(t,r){try{const u=new SpeechSynthesisUtterance(t);u.lang="it-IT";u.rate=r;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function openSes(t,mode,ask){SS={t,mode,n:Math.min(S.cnt,20),st:ask?"count":"go",pool:[],sel:[],pi:0,si:0,q:[],qi:0,typed:[],lock:false,flip:false};if(ask)paintSes();else beginSes()}
+function beginSes(){
+  const s=SS;
+  if(s.mode==="rev"||s.mode==="hard"){const L=wordsOf(s.t).filter(w=>s.mode==="hard"?S.hard[wkey(w)]>0:S.vk[wkey(w)]);if(!L.length){s.st="none";return paintSes()}s.sel=(s.mode==="hard"?L.sort((a,b)=>S.hard[wkey(b)]-S.hard[wkey(a)]):shuf(L)).slice(0,s.n);return buildQuiz()}
+  let P=wordsOf(s.t).filter(w=>!S.vk[wkey(w)]&&(S.pl==="all"||w.l===S.pl));
+  if(s.t==="*")P=shuf(P);
+  s.pool=P.slice(0,80);if(!s.pool.length){s.st="none";return paintSes()}
+  s.st="pick";paintSes();
+}
+function distr(w,n,em){const ok=v=>v.i!==w.i&&v.t!==w.t&&(!em||EM[v.i]);let C=wordsOf(w.c).filter(ok);if(C.length<n)C=C.concat(wordsOf("*").filter(ok));return uniq(shuf(C),"t").slice(0,n)}
+function buildQuiz(){
+  const s=SS,W=s.sel;
+  const g2=shuf(W).map(w=>{const d=EM[w.i]?distr(w,1,true):[];return d.length?{k:"pic",w,o:shuf([w,d[0]])}:{k:"it",w}});
+  const g3=shuf(W).map(w=>({k:w.i.replace(/ /g,"").length>14?"it":"write",w}));
+  s.q=[...shuf(W).map(w=>({k:"tr",w})),...g2,...g3];s.qi=0;s.typed=[];s.lock=false;s.st="quiz";paintSes();
+}
+function finishQ(){const s=SS;s.st="done";if(s.mode==="new"){s.sel.forEach(w=>{S.vk[wkey(w)]=true;S.xp=(S.xp||0)+5});save()}paintSes()}
+const hd=(p,x)=>`<div class="sh"><button class="sx" data-sa="close" aria-label="Kapat">✕</button><div class="spb"><i style="width:${p}%"></i></div><span class="spc">${x!==undefined?x:p+"%"}</span></div>`;
+const art=(w,label,fb)=>{const e=EM[w.i];return`<div class="art" style="--h:${hue(w.i)}">${e?`<span class="ae">${e}</span>`:`<span class="at">${esc(fb!==undefined?fb:label)}</span>`}${e&&label?`<span class="lbl">${esc(label)}</span>`:""}</div>`};
+const btn=(c,t,a)=>`<button class="t3 ${c}" data-sa="${a}"><span style="flex:1;text-align:center">${t}</span></button>`;
+function paintSes(){
+  const s=SS;if(!s)return;const el=sesEl();let h="";el.className="ses"+(s.st==="pick"?" blue":"");
+  if(s.st==="count")h=hd(0,"")+`<div class="wc"><div class="w2">Kaç kelime öğrenmek istiyorsun?</div><div class="cnts">${[5,10,15,20].map(n=>`<button class="qo" data-sa="cnt" data-cn="${n}">${n} kelime</button>`).join("")}</div></div>`;
+  else if(s.st==="none")h=hd(0,"")+`<div class="wc"><span class="ae">${s.mode==="rev"?"📭":"🎉"}</span><div class="w2">${s.mode==="hard"?"Zor kelimen yok. Harika!":s.mode==="rev"?"Henüz öğrendiğin kelime yok.":"Bu seçimde yeni kelime kalmadı."}</div></div>`+btn("a","Tamam","close");
+  else if(s.st==="pick"){
+    const w=s.pool[s.pi],c=2*Math.PI*54,pr=s.sel.length/s.n;
+    h=`<div class="sh"><button class="sx" data-sa="close" aria-label="Kapat">✕</button></div><svg class="ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="9"/><circle cx="60" cy="60" r="54" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c*pr} ${c}" transform="rotate(-90 60 60)"/><text x="60" y="68" text-anchor="middle" fill="#fff" font-size="26" font-weight="800">${s.sel.length} / ${s.n}</text></svg><p class="pt">Öğrenmeye başlamak için ${s.n} kelime seçmelisin.</p>
+    <div class="wc">${EM[w.i]?`<span class="ae">${EM[w.i]}</span>`:""}<div class="w1">${esc(w.i)}</div><small>${esc(w.c)} · ${w.l}</small><div class="w2">${esc(w.t)}</div>${btn("b","ÖĞRENMEK İSTİYORUM","want")}<button class="kn" data-sa="know">BUNU BİLİYORUM</button></div>
+    <div class="pn"><button class="sx" data-sa="prev" aria-label="Önceki">‹</button><button class="sx" data-sa="auto">OTOMATİK SEÇİM</button><button class="sx" data-sa="next" aria-label="Sonraki">›</button></div>`;
+  }else if(s.st==="study"){
+    const w=s.sel[s.si];
+    h=hd(Math.round(s.si/s.sel.length*100),`${s.si+1}/${s.sel.length}`)+`<button class="sc" data-sa="flip" aria-label="Kartı çevir">${s.flip?`<div class="yl"><div class="w1">${esc(w.t)}</div></div><div class="w1">${esc(w.i)}</div>`:`${art(w,"",w.c)}<div class="w1">${esc(w.i)}</div><small>${esc(w.c)} · Türkçesi için dokun</small>`}</button><div class="row"><button class="ic" data-sa="say" aria-label="Dinle">🔊</button></div><div style="height:12px"></div>`+btn("b","Anladım","got");
+  }else if(s.st==="med"){
+    const w=s.sel[s.si];el.className="ses med";
+    h=`<div class="sh"><button class="sx" data-sa="close" aria-label="Kapat">←</button><b style="flex:1">Meditasyon</b><span class="spc">${s.si+1}/${s.sel.length}</span></div><div class="mw"><div class="w1 y">${esc(w.i)}</div><hr class="ml"><div class="w1 p">${esc(w.t)}</div></div><div class="amb"><small>Arka plan sesi</small><b>Rahatlama</b></div><div class="ctl"><span>⏱ <b id="mtm">${fmtT(s.el||0)}</b></span><button class="ic big2" style="margin-left:auto" data-sa="pause" aria-label="Duraklat">${s.paused?"▶":"⏸"}</button><button class="ic big2" data-sa="close" aria-label="Durdur">⏹</button></div>`;
+  }else if(s.st==="slide"){
+    const w=s.sel[s.si];
+    h=hd(Math.round(s.si/s.sel.length*100),`${s.si+1}/${s.sel.length}`)+`<div class="sc">${s.flip?`<div class="yl"><div class="w1">${esc(w.t)}</div></div><div class="w1">${esc(w.i)}</div>`:`${art(w,"",w.c)}<div class="w1">${esc(w.i)}</div>`}</div><div class="ctl2"><button class="ic" data-sa="sprev" aria-label="Önceki">‹</button><button class="ic big2" data-sa="pause" aria-label="Duraklat">${s.paused?"▶":"⏸"}</button><button class="ic" data-sa="snext" aria-label="Sonraki">›</button></div>`;
+  }else if(s.st==="done"){
+    h=hd(100)+`<div class="wc"><span class="ae">🎉</span><div class="w2">${s.mode==="new"?s.sel.length+" kelime öğrendin":"Tekrar tamam"}</div>${s.sel.map(w=>`<div><b>${esc(w.i)}</b> · ${esc(w.t)}</div>`).join("")}</div>`+btn("b","Bitir","close")+(s.mode==="new"?btn("a","Yeni set","again"):"");
+  }else if(s.st==="quiz"){
+    const it=s.q[s.qi];if(!it){finishQ();return}
+    const w=it.w;h=hd(Math.round(s.qi/s.q.length*100));
+    const cls=(i)=>!s.lock?"":it.o[i]===w?" ok":i===it.pick?" bad":"";
+    if(it.k==="tr"){it.o=it.o||shuf([w,...distr(w,2)]);h+=`<div class="art" style="--h:${hue(w.i)}"><span class="at big">${esc(w.i)}</span></div><p class="qt">Hangisi doğru çeviri?</p><div class="qs">${it.o.map((o,i)=>`<button class="qo${cls(i)}" data-sa="opt" data-ix="${i}">${esc(o.t)}</button>`).join("")}</div>`}
+    else if(it.k==="it"){it.o=it.o||shuf([w,...distr(w,2)]);h+=art(w,w.t)+`<p class="qt">Doğru cevabı seç</p><div class="qs">${it.o.map((o,i)=>`<button class="qo${cls(i)}" data-sa="opt" data-ix="${i}">${esc(o.i)}</button>`).join("")}</div>`}
+    else if(it.k==="pic"){h+=`<div style="text-align:center"><button class="ic big2" data-sa="say" aria-label="Dinle">🔊</button><p class="qt">Doğru resmi seç</p></div><div class="pics">${it.o.map((o,i)=>`<button class="pic${cls(i)}" data-sa="opt" data-ix="${i}" aria-label="Resim ${i+1}">${art(o,"")}</button>`).join("")}</div>`}
+    else if(it.k==="ls"){it.o=it.o||shuf([w,...distr(w,2)]);h+=`<div style="text-align:center"><button class="ic big2" data-sa="say" aria-label="Dinle">🔊</button><p class="qt">Duyduğunu seç</p></div><div class="qs">${it.o.map((o,i)=>`<button class="qo${cls(i)}" data-sa="opt" data-ix="${i}">${esc(o.t)}</button>`).join("")}</div>`}
+    else if(it.k==="rv"){it.o=it.o||shuf([w,...distr(w,2)]);h+=`<div class="art" style="--h:${hue(w.i)}"><span class="at big">${esc(w.t)}</span></div><p class="qt">Hangisi doğru çeviri?</p><div class="qs">${it.o.map((o,i)=>`<button class="qo${cls(i)}" data-sa="opt" data-ix="${i}">${esc(o.i)}</button>`).join("")}</div>`}
+    else if(it.k==="say"){h+=`<div class="art" style="--h:${hue(w.i)}"><span class="at big">${esc(w.i)}</span></div><p class="qt">${esc(w.t)}</p><div class="ctl2"><button class="ic big2" data-sa="say" aria-label="Dinle">🔊</button>${dic?`<button class="ic big2 mic" data-sa="mic" aria-label="Mikrofon">${dic.active()?"⏹":"🎤"}</button>`:""}</div><p class="qt">${it.heard?"Duyulan: "+esc(it.heard):dic?"Mikrofona dokun ve söyle":"Yüksek sesle söyle, sonra işaretle"}</p>${dic?"":`<div class="qs"><button class="qo" data-sa="good">Söyledim ✓</button><button class="qo" data-sa="bad">Tekrar çalışayım</button></div>`}`}
+    else if(it.k==="rec"){h+=`<div class="art" style="--h:${hue(w.i)}"><span class="at big">${esc(w.i)}</span></div><p class="qt">${esc(w.t)}</p><div class="ctl2"><button class="ic big2" data-sa="say" aria-label="Dinle">🔊</button><button class="ic big2 mic" data-sa="rec" aria-label="Kaydet">${REC&&REC.state==="recording"?"⏹":"⏺"}</button>${it.url?`<button class="ic big2" data-sa="play" aria-label="Kaydımı dinle">▶</button>`:""}</div><p class="qt">${it.err||(it.url?"Kendi sesini dinle ve karşılaştır":"Kaydet ve kendini dinle")}</p><button class="qo" data-sa="good">Devam ›</button>`}
+    else{
+      const L=w.i.replace(/ /g,"").split("");
+      it.tl=it.tl||shuf(Object.entries(L.reduce((m,c)=>(m[c]=(m[c]||0)+1,m),{})));
+      let x=0;const sl=[...w.i].map(ch=>ch===" "?`<span class="slot sp"></span>`:`<span class="slot">${esc(s.typed[x++]||"")}</span>`).join("");
+      h+=art(w,w.t)+`<div class="slots">${sl}</div><p class="qt">${s.lock?(it.res?"Doğru!":"Doğrusu: "+esc(w.i)):"Kelimeyi yaz"}</p><div class="tiles">${it.tl.map(([c,n])=>{const left=n-s.typed.filter(y=>y===c).length;return`<button class="tile" data-sa="tile" data-c="${esc(c)}" ${left<=0||s.lock?"disabled":""}>${esc(c)}${n>1?`<sup>${left}</sup>`:""}</button>`}).join("")}</div>
+      <div class="ctl"><button class="ic" data-sa="say" aria-label="Dinle">🔊</button><button class="ic" data-sa="slow" aria-label="Yavaş dinle">🐢</button><button class="ic" data-sa="hint" aria-label="İpucu">❓</button><button class="ic" data-sa="bk" aria-label="Sil">⌫</button><button class="atla" data-sa="skip">Atla</button></div>`;
+    }
+    if(!it.sp&&/^(tr|pic|ls|say|rec)$/.test(it.k)){it.sp=1;setTimeout(()=>{if(SS===s&&s.q[s.qi]===it)speak(w.i)},300)}
+  }
+  el.innerHTML=h;
+}
+function ansQ(ok){
+  const s=SS,it=s.q[s.qi],hk=wkey(it.w);s.lock=true;it.res=ok;
+  if(!ok)S.hard[hk]=(S.hard[hk]||0)+2;else if(S.hard[hk]){S.hard[hk]--;if(S.hard[hk]<=0)delete S.hard[hk]}save();
+  if(!ok&&!it.retry)s.q.push({k:it.k==="pic"?"it":it.k,w:it.w,retry:true});
+  paintSes();
+  setTimeout(()=>{if(SS!==s)return;s.qi++;s.lock=false;s.typed=[];if(s.qi>=s.q.length)finishQ();else paintSes()},ok?650:1400);
+}
+function pushCh(c){const s=SS,it=s.q[s.qi],L=it.w.i.replace(/ /g,"").split("");s.typed.push(c);if(s.typed.length>=L.length)ansQ(s.typed.join("")===L.join(""));else paintSes()}
+function sesAct(d){
+  const s=SS;if(!s)return;const a=d.sa;
+  const end=()=>{if(s.pi>=s.pool.length){if(s.sel.length)return study();s.st="none";return paintSes()}paintSes()};
+  const study=()=>{s.st="study";s.si=0;s.flip=false;paintSes();speak(s.sel[0].i)};
+  if(a==="close")return closeSes();
+  if(a==="again"){return openSes(s.t,"new",false)}
+  if(a==="cnt"){s.n=+d.cn;s.st="go";return beginSes()}
+  if(a==="want"){const w=s.pool[s.pi];if(!s.sel.includes(w))s.sel.push(w);if(s.sel.length>=s.n)return study();s.pi++;return end()}
+  if(a==="know"){S.vk[wkey(s.pool[s.pi])]=true;save();s.pi++;return end()}
+  if(a==="prev"){s.pi=Math.max(0,s.pi-1);return paintSes()}
+  if(a==="next"){s.pi++;return end()}
+  if(a==="auto"){for(let i=s.pi;i<s.pool.length&&s.sel.length<s.n;i++){const w=s.pool[i];if(!S.vk[wkey(w)]&&!s.sel.includes(w))s.sel.push(w)}return s.sel.length?study():end()}
+  if(a==="flip"){s.flip=!s.flip;paintSes();if(s.flip)speak(s.sel[s.si].i);return}
+  if(a==="got"){s.si++;s.flip=false;if(s.si>=s.sel.length)return buildQuiz();paintSes();speak(s.sel[s.si].i);return}
+  if(a==="pause"){s.paused=!s.paused;return paintSes()}
+  if(a==="sprev"||a==="snext"){clearTimeout(s.tm);clearTimeout(s.tm2);s.si=(s.si+(a==="snext"?1:-1)+s.sel.length)%s.sel.length;return medStep()}
+  const it=s.q[s.qi];
+  if(a==="say"){speak((it?it.w:s.sel[s.si]).i);return}
+  if(!it||s.lock)return;
+  if(a==="mic"){if(dic){if(dic.active())dic.stop();else dic.start({language:"it"}).catch(()=>{})}return}
+  if(a==="good")return ansQ(true);
+  if(a==="bad")return ansQ(false);
+  if(a==="rec")return recToggle(it);
+  if(a==="play"){if(it.url)new Audio(it.url).play().catch(()=>{});return}
+  if(a==="slow")return speakR(it.w.i,.5);
+  if(a==="opt"){it.pick=+d.ix;return ansQ(it.o[it.pick]===it.w)}
+  if(a==="tile")return pushCh(d.c);
+  if(a==="bk"){s.typed.pop();return paintSes()}
+  if(a==="hint"){const L=it.w.i.replace(/ /g,"").split("");if(!s.typed.every((c,i)=>c===L[i]))s.typed=[];return pushCh(L[s.typed.length])}
+  if(a==="skip")return ansQ(false);
+}
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="ci")send()});
+try{if(window.claude)claude.use("dictation").then(d=>{if(!d)return;dic=d;
+  d.onFinal(({text})=>{if(SS&&SS.st==="quiz"&&!SS.lock){const it=SS.q[SS.qi];if(it&&it.k==="say"){const n1=nzp(text),n2=nzp(it.w.i);if(n1&&(n1.includes(n2)||(n2.includes(n1)&&n1.length>2)))ansQ(true);else{it.tries=(it.tries||0)+1;it.heard=text;if(it.tries>=3)ansQ(false);else paintSes()}return}}if(chat.voice&&chat.sc){if(chat.busy||chat.talk)return;chat.buf=((chat.buf||"")+" "+text).trim();clearTimeout(chat.tm);chat.tm=setTimeout(vsend,1400);return}const i=document.getElementById("ci");if(i)i.value=(i.value+" "+text).trim()});
+  d.onState(({state})=>{const b=document.getElementById("mic");if(b)b.textContent=state==="listening"?"⏹":"🎤";setStatus()});
+  const b=document.getElementById("mic");if(b)b.hidden=false;setStatus()}).catch(()=>{})}catch(e){}
+let sw=null;
+document.addEventListener("pointerdown",e=>{const c=e.target.closest("#cd");if(c){sw={x:e.clientX,dx:0,c};try{c.setPointerCapture(e.pointerId)}catch(x){}}});
+document.addEventListener("pointermove",e=>{if(!sw)return;sw.dx=e.clientX-sw.x;sw.c.style.transform=`translateX(${sw.dx}px) rotate(${sw.dx/25}deg)`;sw.c.style.borderColor=sw.dx>40?"var(--ok)":sw.dx<-40?"#d64550":""});
+const endSw=e=>{if(!sw)return;const dx=sw.dx,c=sw.c;sw=null;if(dx>90)ans(true);else if(dx<-90)ans(false);else if(Math.abs(dx)<8&&e.type==="pointerup"){P.fl=!P.fl;render()}else{c.style.transform="";c.style.borderColor=""}};
+document.addEventListener("pointerup",endSw);document.addEventListener("pointercancel",endSw);
+document.addEventListener("keydown",e=>{if(!view||!view.startsWith("kart"))return;if(e.key==="ArrowRight")ans(true);else if(e.key==="ArrowLeft")ans(false);else if(e.key===" "){e.preventDefault();P.fl=!P.fl;render()}});
+render();
+</script>
+</body>
+</html>
