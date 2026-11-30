@@ -107,8 +107,8 @@ nav button[aria-current="page"]{color:var(--pri)}nav button[aria-current="page"]
 .ses.med{background:linear-gradient(#070b24,#1a1f4f 50%,#43304a 78%,#0b1020);color:#fff}.mw{text-align:center;margin:auto 0}.w1.y{color:#ffc800;font-size:46px}.w1.p{color:#c3b5ff}.ml{border:0;border-top:3px solid #b3a3ff;margin:14px 0}
 .amb{align-self:center;background:rgba(255,255,255,.12);border-radius:30px;padding:14px 26px;text-align:center;margin-bottom:16px}.amb small{display:block;opacity:.7}.ctl2{display:flex;gap:16px;justify-content:center;margin:16px 0}.ic.mic{background:#d64550;color:#fff;border:0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-.realphoto{display:block;width:100%;margin:8px 0;color:var(--ink);background:var(--sf);border-radius:12px;overflow:hidden;font-size:12px;text-align:center}.realphoto img{display:block;width:100%;height:130px;object-fit:contain}.realphoto a{display:block;font-size:10px;color:inherit;padding:3px;overflow-wrap:anywhere}.realphoto.thumb{width:80px;flex-shrink:0}.realphoto.thumb img{height:58px}.photoWait{display:block;padding:12px}.ses.blue .ring{max-height:100px;margin:6px auto}.ses.blue .wc{padding:12px}.ses.blue{overflow-y:auto}</style>
-<meta name="app-version" content="1.0.18">
+</style>
+<meta name="app-version" content="1.0.19">
 <script src="https://js.puter.com/v2/"></script></head>
 <body>
 <main id="app"></main>
@@ -309,7 +309,7 @@ function conj(v){
   return{irr:!!e,pres:mk(i=>pf(i)+p[i]),pas:mk(i=>pf(i)+(es?ESX[i]:AVX[i])+" "+pa(i)),fut:mk(i=>pf(i)+fs+FE[i])};
 }
 let fsq="";
-function fzRows(){const q=fsq.trim().toLowerCase(),L=VL[S.clv]||[];return L.filter(v=>!q||v[0].includes(q)||v[1].toLowerCase().includes(q)).slice(0,300).map(v=>`<button class="row" data-v="fzv:${v[0]}:🕐">${wordVisual({i:v[0],t:v[1],c:t,l:vl},true)}<span class="tx"><b>${v[0]}</b><small>${v[1]}</small></span><span class="go">›</span></button>`).join("")||`<p class="info"><span>Sonuç yok</span></p>`}
+function fzRows(){const q=fsq.trim().toLowerCase(),L=VL[S.clv]||[];return L.filter(v=>!q||v[0].includes(q)||v[1].toLowerCase().includes(q)).slice(0,300).map(v=>`<button class="row" data-v="fzv:${v[0]}:🕐"><span class="tx"><b>${v[0]}</b><small>${v[1]}</small></span><span class="go">›</span></button>`).join("")||`<p class="info"><span>Sonuç yok</span></p>`}
 function fzList(){return`<button class="back" data-b="1">‹ Geri</button><h3>Fiil zamanları</h3><div class="lv" role="tablist">${Object.keys(VL).map(l=>`<button data-lv="${l}" role="tab" aria-selected="${l===vl}">${l}<small>${VL[l].length}</small></button>`).join("")}</div><input id="fs" class="srch" placeholder="Fiil ara (örn. andare, gitmek)" value="${esc(fsq)}" autocomplete="off"><div id="fzl">${fzRows()}</div>`}
 const fmtT=n=>Math.floor(n/60)+":"+String(n%60).padStart(2,"0");
 const nzp=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z ]/g,"").trim();
@@ -441,11 +441,11 @@ function paint(){
       const f=m.fb;
       return`<div class="bu">${esc(m.t)}</div>`+(f?(f.ok?`<div class="okb">✅ Cümlen doğru</div>`:`<div class="bf"><b>Doğrusu:</b> ${esc(f.right)} <button class="ic mini" data-sp="${esc(f.right)}" aria-label="Dinle">🔊</button>${f.errors.map(e=>`<div class="er">❌ ${esc(e.wrong)} → ✅ ${esc(e.right)}<br><small>${esc(e.why)}</small></div>`).join("")}</div>`):"");
     }
-    return`<div class="ba">${photoBox(m.photo||({"Kafede sipariş":"espresso coffee cafe","Doktorda":"doctor patient consultation","İş görüşmesi":"job interview","Tamirhanede":"car mechanic","Kiralık ev":"apartment interior","Alışverişte":"grocery shopping","Kendini tanıt":"people meeting"})[chat.sc]||"people conversation")}<div class="bt">${esc(m.it)}</div><div class="bb"><button class="ic" data-sp="${esc(m.it)}" aria-label="Dinle">🔊</button><button class="lk" data-tr="${i}">${m.show?"Gizle":"Türkçesi"}</button></div>${m.show?`<div class="bs">${esc(m.tr)}</div>`:""}</div>`}).join("")
+    return`<div class="ba"><div class="bt">${esc(m.it)}</div><div class="bb"><button class="ic" data-sp="${esc(m.it)}" aria-label="Dinle">🔊</button><button class="lk" data-tr="${i}">${m.show?"Gizle":"Türkçesi"}</button></div>${m.show?`<div class="bs">${esc(m.tr)}</div>`:""}</div>`}).join("")
   +(chat.busy?`<div class="ba"><div class="bs">Yazıyor...</div></div>`:"")+(chat.err?`<p class="errm">${esc(chat.err)}</p>`:"");
-  loadPhotos();setStatus();window.scrollTo(0,document.body.scrollHeight);
+  setStatus();window.scrollTo(0,document.body.scrollHeight);
 }
-const INS=()=>{const T=LN[S.tl],N=LN[S.nl];return`Sen sıcakkanlı bir ${T} konuşma partnerisin. Kullanıcının ana dili ${N}, öğrendiği dil ${T}, seviyesi ${S.clv} (CEFR). Senaryo: ${chat.sc}. Kurallar: Normal sohbette ${T} dilinde kesinlikle ${S.clv} CEFR seviyesini aşma. A1: temel günlük kelimeler, kısa basit cümleler, temel dilbilgisi; A2: rutin konular ve basit geçmiş; B1: bağlantılı anlatım ve gerekçeler; B2: daha karmaşık ama seviyeye uygun anlatım. Sorular, örnekler ve düzeltmeler de seçilen seviyeye uygun olsun. Kullanıcı dil bilgisi, fiil, test veya başka bir öğrenme sorusu sorarsa doğrudan yanıtla ve gerektiği kadar ayrıntı ver. Kullanıcının SON mesajını dikkatle kontrol et (dilbilgisi, kelime, ek ve çekim, yazım). Kullanıcı ${N} yazarsa niyet ettiği cümlenin doğru ${T} hâlini right alanına yaz. Çeviri ve açıklamalar ${N} dilinde olsun. Sadece şu JSON nesnesini döndür, başka hiçbir şey yazma: {"photo":"cevaptaki somut nesne veya eylem için İngilizce 2-4 kelimelik genel fotoğraf arama terimi, kişisel bilgi içermez","reply":"${T} cevap","tr":"${N} çeviri","ok":true veya false,"right":"son mesajın tamamen doğru ${T} hâli, hata yoksa boş","errors":[{"wrong":"hatalı kısım","right":"doğrusu","why":"${N} kısa açıklama"}]}. İlk mesajda kullanıcı yazmadığı için ok true, errors boş olsun.`};
+const INS=()=>{const T=LN[S.tl],N=LN[S.nl];return`Sen sıcakkanlı bir ${T} konuşma partnerisin. Kullanıcının ana dili ${N}, öğrendiği dil ${T}, seviyesi ${S.clv} (CEFR). Senaryo: ${chat.sc}. Kurallar: Normal sohbette ${T} dilinde kesinlikle ${S.clv} CEFR seviyesini aşma. A1: temel günlük kelimeler, kısa basit cümleler, temel dilbilgisi; A2: rutin konular ve basit geçmiş; B1: bağlantılı anlatım ve gerekçeler; B2: daha karmaşık ama seviyeye uygun anlatım. Sorular, örnekler ve düzeltmeler de seçilen seviyeye uygun olsun. Kullanıcı dil bilgisi, fiil, test veya başka bir öğrenme sorusu sorarsa doğrudan yanıtla ve gerektiği kadar ayrıntı ver. Kullanıcının SON mesajını dikkatle kontrol et (dilbilgisi, kelime, ek ve çekim, yazım). Kullanıcı ${N} yazarsa niyet ettiği cümlenin doğru ${T} hâlini right alanına yaz. Çeviri ve açıklamalar ${N} dilinde olsun. Sadece şu JSON nesnesini döndür, başka hiçbir şey yazma: {"reply":"${T} cevap","tr":"${N} çeviri","ok":true veya false,"right":"son mesajın tamamen doğru ${T} hâli, hata yoksa boş","errors":[{"wrong":"hatalı kısım","right":"doğrusu","why":"${N} kısa açıklama"}]}. İlk mesajda kullanıcı yazmadığı için ok true, errors boş olsun.`};
 function hist(){
   const a=[{role:"user",content:INS()+"\n\nSohbeti başlat: kendini kısaca tanıt ve ilk soruyu sor."}];
   chat.m.forEach(m=>a.push(m.r==="u"?{role:"user",content:m.t}:{role:"assistant",content:JSON.stringify({reply:m.it,tr:m.tr,ok:true,right:"",errors:[]})}));
@@ -467,7 +467,7 @@ async function ask(){
       const r=await linguaAI(hist());
       const last=chat.m[chat.m.length-1];
       if(last&&last.r==="u"){const er=(Array.isArray(r.errors)?r.errors:[]).map(e=>({wrong:String(e.wrong||""),right:String(e.right||""),why:String(e.why||"")}));const rt=String(r.right||"");last.fb={ok:r.ok!==false&&!er.length&&!rt,right:rt,errors:er}}
-      const m={r:"a",photo:String(r.photo||"").slice(0,80),it:String(r.reply||""),tr:String(r.tr||"")};chat.m.push(m);chat.busy=false;
+      const m={r:"a",it:String(r.reply||""),tr:String(r.tr||"")};chat.m.push(m);chat.busy=false;
       paint();if(chat.autoRead){chat.talk=true;say(m.it,()=>{chat.talk=false;setStatus()})}
     }
   }catch(e){chat.err=e?.code==="rate_limited"?"Kullanım sınırına ulaşıldı.":String(e?.message||"Puter bağlantısı başarısız. Giriş iznini kontrol edin.")}
@@ -490,7 +490,7 @@ function sub(){
   if(id==="kart")return card();
   if(id==="ogr")return learned();
   if(id==="chat")return chatView();
-  if(id==="profil")return`<button class="back" data-b="1">‹ Geri</button><h3>Profil</h3><div class="card"><b>Ana dil</b><div class="opt">${Object.keys(LN).map(k=>`<button data-nl="${k}" aria-pressed="${k===S.nl}">${FL[k]} ${LN[k]}</button>`).join("")}</div><b>Öğrenilecek dil</b><div class="opt">${Object.keys(LN).map(k=>`<button data-tl="${k}" aria-pressed="${k===S.tl}">${FL[k]} ${LN[k]}</button>`).join("")}</div><p class="info"><span>${pairCount()} kelime bu dil çifti için hazır. Yapay zekâ sohbeti her dil çiftinde çalışır.</span></p><b>Tema</b><div class="opt" id="th"><button data-th="auto">Otomatik</button><button data-th="light">Açık</button><button data-th="dark">Koyu</button></div><b>Günlük pratik hedefi</b><div class="opt">${[5,10,15,20].map(g=>`<button data-g="${g}" aria-pressed="${g==S.goal}">${g} dk</button>`).join("")}</div><b>Uygulama sürümü: 1.0.18</b><div class="opt"><button id="upd">Güncellemeyi kontrol et</button></div></div>`;
+  if(id==="profil")return`<button class="back" data-b="1">‹ Geri</button><h3>Profil</h3><div class="card"><b>Ana dil</b><div class="opt">${Object.keys(LN).map(k=>`<button data-nl="${k}" aria-pressed="${k===S.nl}">${FL[k]} ${LN[k]}</button>`).join("")}</div><b>Öğrenilecek dil</b><div class="opt">${Object.keys(LN).map(k=>`<button data-tl="${k}" aria-pressed="${k===S.tl}">${FL[k]} ${LN[k]}</button>`).join("")}</div><p class="info"><span>${pairCount()} kelime bu dil çifti için hazır. Yapay zekâ sohbeti her dil çiftinde çalışır.</span></p><b>Tema</b><div class="opt" id="th"><button data-th="auto">Otomatik</button><button data-th="light">Açık</button><button data-th="dark">Koyu</button></div><b>Günlük pratik hedefi</b><div class="opt">${[5,10,15,20].map(g=>`<button data-g="${g}" aria-pressed="${g==S.goal}">${g} dk</button>`).join("")}</div><b>Uygulama sürümü: 1.0.19</b><div class="opt"><button id="upd">Güncellemeyi kontrol et</button></div></div>`;
   const msg=id==="gun"?"Bu gün için kayıtlı kelime yok.":id==="hikaye"?"Önce günlük görevleri tamamla.":"Kelimeler eklendiğinde burası çalışacak.";
   return`<button class="back" data-b="1">‹ Geri</button><div class="empty"><span class="ib" style="--h:210">${ic}</span><h3>${t}</h3><p>Henüz kelime eklenmedi. ${msg}</p></div>`;
 }
@@ -500,7 +500,7 @@ function render(){
   const gl=$("goal");gl.hidden=view||tab!=="practice";
   gl.innerHTML=`<div><span class="ib" style="--h:215">⏱️</span><span class="tx"><b>Günlük pratik hedefin</b><div class="prog"><i style="width:${Math.min(100,tot/g*100)}%"></i></div></span><span class="chip">${gm} / ${S.goal} dk</span></div>`;
   $("nav").innerHTML=[["learn","📖","Öğren"],["practice","⚡","Pratik yap"],["stories","💬","AI Sohbet"],["progress","📈","İlerleme"]].map(n=>`<button data-n="${n[0]}" ${n[0]===tab?'aria-current="page"':""}><span>${n[1]}</span>${n[2]}</button>`).join("");
-  loadPhotos();document.querySelectorAll("[data-th]").forEach(b=>b.setAttribute("aria-pressed",String((document.documentElement.dataset.theme||"auto")===b.dataset.th)));
+  document.querySelectorAll("[data-th]").forEach(b=>b.setAttribute("aria-pressed",String((document.documentElement.dataset.theme||"auto")===b.dataset.th)));
 }
 document.addEventListener("click",e=>{
   const t=e.target.closest("button");if(!t)return;const d=t.dataset;
@@ -563,16 +563,7 @@ function buildQuiz(){
 }
 function finishQ(){const s=SS;s.st="done";if(s.mode==="new"){s.sel.forEach(w=>{S.vk[wkey(w)]=true;S.xp=(S.xp||0)+5});save()}paintSes()}
 const hd=(p,x)=>`<div class="sh"><button class="sx" data-sa="close" aria-label="Kapat">✕</button><div class="spb"><i style="width:${p}%"></i></div><span class="spc">${x!==undefined?x:p+"%"}</span></div>`;
-const wordIcons={"essere":"🧍","avere":"🤲","fare":"🛠️","andare":"🚶","venire":"👋","stare":"🧍","dire":"🗣️","vedere":"👀","sapere":"🧠","potere":"💪","volere":"🙋","dovere":"📋","parlare":"🗣️","lavorare":"💼","studiare":"📚","imparare":"💡","capire":"💡","ascoltare":"👂","guardare":"👀","prendere":"🤲","dare":"🎁","trovare":"🔎","cercare":"🔍","abitare":"🏠","grande":"🐘","piccolo":"🐭","bello":"🌷","nuovo":"✨","stanco":"😴","felice":"😊","triste":"😢","caldo":"☀️","freddo":"❄️","veloce":"🏃","lento":"🐢","facile":"👍","difficile":"🧩"};
-const photoCache=new Map();let photoQueue=Promise.resolve();
-const photoTerms={sera:"evening sunset landscape",mattina:"morning sunrise",notte:"night sky",lavorare:"person working office",mangiare:"person eating meal",bere:"person drinking water",andare:"person walking",venire:"person walking towards camera",parlare:"people talking",studiare:"student studying",essere:"person standing",avere:"person holding object",fare:"person making pottery",capire:"student understanding lesson",mela:"apple fruit",macchina:"automobile car",caffè:"espresso cup"};
-function photoBox(q,small=false){return `<span class="realphoto${small?" thumb":""}" data-photo="${esc(q)}"><span class="photoWait">Fotoğraf yükleniyor…</span></span>`}
-function wordVisual(w,small=false){const id=(TW[w.c]?.[w.l]||[]).find(v=>v[0]===w.i)?.[2]||w.i;return photoBox(photoTerms[id]||EN[id]||id,small)}
-function photoDB(){return new Promise((ok,no)=>{const r=indexedDB.open("lingua-ai-photos",1);r.onupgradeneeded=()=>r.result.createObjectStore("images");r.onsuccess=()=>ok(r.result);r.onerror=no})}
-async function photoStored(q,value){try{const db=await photoDB();return await new Promise((ok,no)=>{const t=db.transaction("images",value?"readwrite":"readonly"),s=t.objectStore("images"),r=value?s.put(value,q):s.get(q);r.onsuccess=()=>ok(r.result);r.onerror=no;t.oncomplete=()=>db.close()})}catch(e){return null}}
-function showAIPhoto(el,src,q){if(!el.isConnected)return;const im=document.createElement("img");im.src=src;im.alt=q;im.onerror=()=>{el.textContent="Görsel yüklenemedi"};el.replaceChildren(im)}
-function loadPhotos(){document.querySelectorAll("[data-photo]:not([data-loaded])").forEach(async el=>{el.dataset.loaded="1";const q=el.dataset.photo;const stored=await photoStored(q);if(stored){showAIPhoto(el,stored,q);return}if(!el.isConnected)return;const btn=document.createElement("button");btn.type="button";btn.textContent="AI fotoğraf oluştur";btn.style.cssText="padding:12px;border:0;border-radius:8px;cursor:pointer";el.replaceChildren(btn);btn.onclick=async ev=>{ev.preventDefault();ev.stopPropagation();btn.disabled=true;btn.textContent="Fotoğraf hazırlanıyor…";try{if(!window.puter)throw Error("AI bağlantısı yok");if(!photoCache.has(q)){const task=puter.ai.txt2img("Photorealistic educational vocabulary photograph clearly showing the concept: "+q+". Natural lighting, realistic everyday scene, no text, no letters, no watermark, no emoji or illustration",{model:"@cf/black-forest-labs/flux-1-schnell"}).then(async im=>{let src=im.src;try{const blob=await fetch(src).then(r=>r.blob());src=await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(blob)});await photoStored(q,src)}catch(e){}return src});photoCache.set(q,task);task.catch(()=>photoCache.delete(q))}showAIPhoto(el,await photoCache.get(q),q)}catch(e){btn.disabled=false;btn.textContent="Tekrar dene (AI kota veya bağlantı)";btn.title=String(e.message||"")}}})}
-const art=(w,label,fb)=>wordVisual(w);
+const art=(w,label,fb)=>{const e=EM[w.i];return`<div class="art" style="--h:${hue(w.i)}">${e?`<span class="ae">${e}</span>`:`<span class="at">${esc(fb!==undefined?fb:label)}</span>`}${e&&label?`<span class="lbl">${esc(label)}</span>`:""}</div>`};
 const btn=(c,t,a)=>`<button class="t3 ${c}" data-sa="${a}"><span style="flex:1;text-align:center">${t}</span></button>`;
 function paintSes(){
   const s=SS;if(!s)return;const el=sesEl();let h="";el.className="ses"+(s.st==="pick"?" blue":"");
@@ -581,11 +572,11 @@ function paintSes(){
   else if(s.st==="pick"){
     const w=s.pool[s.pi],c=2*Math.PI*54,pr=s.sel.length/s.n;
     h=`<div class="sh"><button class="sx" data-sa="close" aria-label="Kapat">✕</button></div><svg class="ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="9"/><circle cx="60" cy="60" r="54" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c*pr} ${c}" transform="rotate(-90 60 60)"/><text x="60" y="68" text-anchor="middle" fill="#fff" font-size="26" font-weight="800">${s.sel.length} / ${s.n}</text></svg><p class="pt">Öğrenmeye başlamak için ${s.n} kelime seçmelisin.</p>
-    <div class="wc">${wordVisual(w)}<div class="w1">${esc(w.i)}</div><button class="ic" data-sa="say" aria-label="Kelimeyi dinle">🔊</button><small>${esc(w.c)} · ${w.l}</small><div class="w2">${esc(w.t)}</div>${btn("b","ÖĞRENMEK İSTİYORUM","want")}<button class="kn" data-sa="know">BUNU BİLİYORUM</button></div>
+    <div class="wc"><div class="w1">${esc(w.i)}</div><button class="ic" data-sa="say" aria-label="Dinle">🔊</button><small>${esc(w.c)} · ${w.l}</small><div class="w2">${esc(w.t)}</div>${btn("b","ÖĞRENMEK İSTİYORUM","want")}<button class="kn" data-sa="know">BUNU BİLİYORUM</button></div>
     <div class="pn"><button class="sx" data-sa="prev" aria-label="Önceki">‹</button><button class="sx" data-sa="auto">OTOMATİK SEÇİM</button><button class="sx" data-sa="next" aria-label="Sonraki">›</button></div>`;
   }else if(s.st==="study"){
     const w=s.sel[s.si];
-    h=hd(Math.round(s.si/s.sel.length*100),`${s.si+1}/${s.sel.length}`)+`<button class="sc" data-sa="flip" aria-label="Kartı çevir">${s.flip?`<div class="yl"><div class="w1">${esc(w.t)}</div></div><div class="w1">${esc(w.i)}</div>`:`${wordVisual(w)}<div class="w1">${esc(w.i)}</div><small>${esc(w.c)} · Türkçesi için dokun</small>`}</button><div class="row"><button class="ic" data-sa="say" aria-label="Dinle">🔊</button></div><div style="height:12px"></div>`+btn("b","Anladım","got");
+    h=hd(Math.round(s.si/s.sel.length*100),`${s.si+1}/${s.sel.length}`)+`<button class="sc" data-sa="flip" aria-label="Kartı çevir">${s.flip?`<div class="yl"><div class="w1">${esc(w.t)}</div></div><div class="w1">${esc(w.i)}</div>`:`<div class="w1">${esc(w.i)}</div><small>${esc(w.c)} · Türkçesi için dokun</small>`}</button><div class="row"><button class="ic" data-sa="say" aria-label="Dinle">🔊</button></div><div style="height:12px"></div>`+btn("b","Anladım","got");
   }else if(s.st==="med"){
     const w=s.sel[s.si];el.className="ses med";
     h=`<div class="sh"><button class="sx" data-sa="close" aria-label="Kapat">←</button><b style="flex:1">Meditasyon</b><span class="spc">${s.si+1}/${s.sel.length}</span></div><div class="mw"><div class="w1 y">${esc(w.i)}</div><hr class="ml"><div class="w1 p">${esc(w.t)}</div></div><div class="amb"><small>Arka plan sesi</small><b>Rahatlama</b></div><div class="ctl"><span>⏱ <b id="mtm">${fmtT(s.el||0)}</b></span><button class="ic big2" style="margin-left:auto" data-sa="pause" aria-label="Duraklat">${s.paused?"▶":"⏸"}</button><button class="ic big2" data-sa="close" aria-label="Durdur">⏹</button></div>`;
@@ -614,7 +605,7 @@ function paintSes(){
     }
     if(!it.sp&&/^(tr|pic|ls|say|rec)$/.test(it.k)){it.sp=1;setTimeout(()=>{if(SS===s&&s.q[s.qi]===it)speak(w.i)},300)}
   }
-  el.innerHTML=h;loadPhotos();if(s.st==="pick"||s.st==="study"){const w=s.st==="pick"?s.pool[s.pi]:s.sel[s.si];const k=s.st+"|"+(s.st==="pick"?s.pi:s.si)+"|"+w?.i;if(w&&s.lastSpoken!==k){s.lastSpoken=k;speak(w.i)}}
+  el.innerHTML=h;if(s.st==="pick"||s.st==="study"){const w=s.st==="pick"?s.pool[s.pi]:s.sel[s.si];const k=s.st+"|"+(s.st==="pick"?s.pi:s.si)+"|"+w?.i;if(w&&s.lastSpoken!==k){s.lastSpoken=k;speak(w.i)}}
 }
 function ansQ(ok){
   const s=SS,it=s.q[s.qi],hk=wkey(it.w);s.lock=true;it.res=ok;
@@ -730,7 +721,7 @@ function fzDetail(v){
   const trg=tl==="tr"?E[0]:nl==="tr"?(E[1]||gf([id],"tr",0)):null;
   const kuw=tl==="ku"?E[0]:nl==="ku"?E[1]:null,enw=tl==="en"?E[0]:nl==="en"?E[1]:null,eng={it:()=>conj(id),tr:()=>trg?trc(trg,id):null,ku:()=>kuw?kuc(kuw,id):null,en:()=>enw?enc(enw,id):null,de:()=>DEVERBS[id]?dec(DEVERBS[id]):null};
   const tg=eng[tl]&&eng[tl](),nt=eng[nl]&&eng[nl]();
-  const bk=`<button class="back" data-b="1">‹ Fiiller</button><h3>${esc(v)} – ${esc(E[1])}</h3>${wordVisual({i:v,t:E[1],c:"Fiiller",l:S.clv})}`;
+  const bk=`<button class="back" data-b="1">‹ Fiiller</button><h3>${esc(v)} – ${esc(E[1])}</h3>`;
   if(!tg)return bk+`<p class="info"><span>${esc(E[1])}</span></p><div class="empty"><p>${LN[tl]} için için bu fiilin çekim tablosu henüz yok. Şimdilik İtalyanca, Türkçe, İngilizce ve bazı fiillerde Kürtçe çekimleri var.</p></div>`;
   const T=["pres","pas","fut"].map((k,i)=>[k,tenseNames[tl][i],tenseNames[nl][i]]);
   return bk+`<p class="info"><span>${esc(E[1])}${tg.irr!==undefined?(tg.irr?" · Düzensiz fiil":" · Kurallı fiil"):""}</span></p>`+T.map(t=>`<div class="card cj"><b>${t[1]}</b> <small>${t[2]}</small>${tg[t[0]].map((x,i)=>x?`<div class="cl"><span>${esc(tl==="it"&&!/^(io|tu|lui|lei|noi|voi|loro)\s/i.test(x)?PR[i]+" "+x:x)}<small class="ts">${nt&&nt[t[0]]&&nt[t[0]][i]?esc(nt[t[0]][i]):"Çekimli çeviri henüz mevcut değil"}</small></span><button class="ic mini" data-sp="${esc(x)}" aria-label="Dinle">🔊</button></div>`:"").join("")}</div>`).join("")+`<p class="info"><span>Çekimler kurallara göre otomatik üretildi, nadir istisnalar olabilir.</span></p>`+verbLesson(id,tg,nt,tl,nl);
@@ -757,6 +748,6 @@ document.addEventListener("keydown",e=>{if(!view||!view.startsWith("kart"))retur
 buildView();
 render();
 </script>
-<script src="update.js?v=18"></script>
+<script src="update.js?v=19"></script>
 </body>
 </html>
