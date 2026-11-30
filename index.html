@@ -108,7 +108,7 @@ nav button[aria-current="page"]{color:var(--pri)}nav button[aria-current="page"]
 .amb{align-self:center;background:rgba(255,255,255,.12);border-radius:30px;padding:14px 26px;text-align:center;margin-bottom:16px}.amb small{display:block;opacity:.7}.ctl2{display:flex;gap:16px;justify-content:center;margin:16px 0}.ic.mic{background:#d64550;color:#fff;border:0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
-<meta name="app-version" content="1.0.12">
+<meta name="app-version" content="1.0.13">
 <script src="https://js.puter.com/v2/"></script></head>
 <body>
 <main id="app"></main>
@@ -410,7 +410,7 @@ function practice(){
 const SC=[["Serbest sohbet","💬","Aklına gelen her şeyi konuş"],["Kafede sipariş","☕","Barista ile konuş"],["Doktorda","🩺","Şikayetini anlat"],["İş görüşmesi","💼","Mülakat provası"],["Tamirhanede","🔧","Araba sorununu anlat"],["Kiralık ev","🏠","Ev sahibiyle konuş"],["Alışverişte","🛍️","Fiyat sor, pazarlık yap"],["Kendini tanıt","🙋","İlk tanışma sohbeti"]];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const mkChat=(sc,voice)=>({sc,m:[],busy:false,err:"",voice,buf:"",talk:false,tm:0});
-let chat=mkChat("",false),smp=null,dic=null;
+let chat=mkChat("",false),smp=null,dic=null;try{sessionStorage.removeItem("lingua-gemini-key")}catch(e){}
 function say(t,cb){let d=false;const f=()=>{if(!d){d=true;cb&&cb()}};try{speechSynthesis.cancel();const u=linguaVoice(t,.9);u.onend=f;u.onerror=f;speechSynthesis.speak(u)}catch(e){f()}setTimeout(f,Math.min(20000,1500+t.length*110))}
 function stories(){
   return`<h3>AI Sohbet</h3><p class="info"><span>Yapay zekâ ile ${LN[S.tl]} konuş. Hatalarını gösterir, doğrusunu yazar ve nedenini açıklar.</span></p>
@@ -468,7 +468,7 @@ async function ask(){
       if(chat.voice){chat.talk=true;paint();say(m.it,()=>setTimeout(()=>{chat.talk=false;setStatus()},700))}
       else if(S.auto)speak(m.it);
     }
-  }catch(e){chat.err=e&&e.code==="rate_limited"?"Çok hızlı gittin, biraz bekle.":e&&e.code==="not_granted"?"Yapay zekâ izni verilmedi.":e.message==="key_missing"?"Ücretsiz Gemini API anahtarı gerekli. aistudio.google.com/apikey adresinden alabilirsin.":e.message==="Gemini HTTP 503"?"Google sunucusu geçici olarak yoğun. Alternatif modeller de yanıt vermedi. Biraz sonra tekrar deneyin.":e.message?.startsWith("Gemini HTTP")?"Gemini bağlantısı başarısız: "+e.message+" (anahtar, kota veya model erişimini kontrol et).":String(e.message||"Bir sorun oldu, tekrar dene.")}
+  }catch(e){chat.err=e?.code==="rate_limited"?"Kullanım sınırına ulaşıldı.":String(e?.message||"Puter bağlantısı başarısız. Giriş iznini kontrol edin.")}
   chat.busy=false;paint();
 }
 function send(){const i=document.getElementById("ci"),t=i?i.value.trim():"";if(!t||chat.busy)return;i.value="";chat.m.push({r:"u",t});paint();ask()}
@@ -746,6 +746,6 @@ document.addEventListener("keydown",e=>{if(!view||!view.startsWith("kart"))retur
 buildView();
 render();
 </script>
-<script src="update.js?v=1.0.12"></script>
+<script src="update.js?v=13"></script>
 </body>
 </html>
