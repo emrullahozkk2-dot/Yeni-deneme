@@ -108,8 +108,8 @@ nav button[aria-current="page"]{color:var(--pri)}nav button[aria-current="page"]
 .amb{align-self:center;background:rgba(255,255,255,.12);border-radius:30px;padding:14px 26px;text-align:center;margin-bottom:16px}.amb small{display:block;opacity:.7}.ctl2{display:flex;gap:16px;justify-content:center;margin:16px 0}.ic.mic{background:#d64550;color:#fff;border:0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
-<meta name="app-version" content="1.0.11">
-</head>
+<meta name="app-version" content="1.0.12">
+<script src="https://js.puter.com/v2/"></script></head>
 <body>
 <main id="app"></main>
 <div id="goal" class="goal" hidden></div>
@@ -428,7 +428,7 @@ function chatView(){
 function setStatus(){
   const vs=document.getElementById("vs"),vb=document.getElementById("vb");if(!vs)return;
   const on=!!(dic&&dic.active());
-  vs.textContent=!dic?"Bu tarayıcıda sesli giriş yok. Yazılı moda geç.":chat.talk?"Konuşuyor…":chat.busy?"Düşünüyor…":on?"Dinliyorum… İtalyanca konuş":"Başlamak için mikrofona dokun";
+  vs.textContent=!dic?"Bu tarayıcıda mikrofon tanıma yok. Klavyedeki dikte mikrofonunu kullan.":chat.talk?"Konuşuyor…":chat.busy?"Düşünüyor…":on?"Dinliyorum… konuşabilirsin":"Başlamak için mikrofona dokun";
   if(vb){vb.textContent=on?"⏹":"🎙️";vb.classList.toggle("on",on)}
 }
 function paint(){
@@ -449,25 +449,19 @@ function hist(){
   return a;
 }
 async function linguaAI(messages){
-let key=sessionStorage.getItem("lingua-gemini-key");if(!key){key=prompt("Gemini API anahtarınızı girin.");if(!key)throw Error("key_missing");key=key.trim();sessionStorage.setItem("lingua-gemini-key",key)}
-const base="https://generativelanguage.googleapis.com/v1beta/";
-async function request(path,body){const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),25000);try{return await fetch(base+path,{method:body?"POST":"GET",headers:{"Content-Type":"application/json","x-goog-api-key":key},signal:ctl.signal,...(body?{body:JSON.stringify(body)}:{})})}finally{clearTimeout(timer)}}
-let models=["gemini-3.8-flash","gemini-flash-latest","gemini-2.5-flash-lite","gemini-2.5-flash"];
-let list;try{list=await request("models?pageSize=100")}catch(e){throw Error("Model listesi bağlantısı başarısız: "+e.name)}
-if(!list.ok){if([400,401,403].includes(list.status))sessionStorage.removeItem("lingua-gemini-key");throw Error("Gemini model listesi HTTP "+list.status)}
-const available=(await list.json()).models||[];const names=available.filter(m=>(m.supportedGenerationMethods||[]).includes("generateContent")).map(m=>m.name.replace("models/",""));models=models.filter(m=>names.includes(m));if(!models.length)throw Error("Desteklenen Flash modeli bulunamadı.");
-let failures=[];
-for(const model of models.slice(0,3)){
-try{const res=await request("models/"+model+":generateContent",{contents:[{role:"user",parts:[{text:messages.map(m=>m.role+": "+m.content).join("\n")}]}],generationConfig:{maxOutputTokens:2048,responseMimeType:"application/json"}});const data=await res.json();if(res.ok){const raw=data.candidates?.[0]?.content?.parts?.filter(p=>!p.thought).map(p=>p.text||"").join("");if(!raw)throw Error("Boş cevap");return JSON.parse(raw.replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,""))}failures.push(model+": HTTP "+res.status+" "+(data.error?.status||""));if([401,403].includes(res.status)){sessionStorage.removeItem("lingua-gemini-key");break}if(res.status===429)break;await new Promise(r=>setTimeout(r,2000+Math.random()*1000))}catch(e){failures.push(model+": "+e.name+" "+e.message)}
-}
-throw Error("AI bağlantı raporu: "+failures.join(" | "));
+if(!window.puter)throw Error("Puter bağlantısı yüklenemedi. İnternet bağlantısını kontrol edin.");
+const response=await puter.ai.chat(messages.map(m=>({role:m.role,content:m.content})));
+const content=response?.message?.content??response;
+const raw=typeof content==="string"?content:Array.isArray(content)?content.map(p=>p.text||"").join(""):"";
+if(!raw)throw Error("Yapay zekâ boş cevap verdi.");
+try{return JSON.parse(raw.replace(/^\s*```(?:json)?\s*/i,"").replace(/\s*```\s*$/,""))}catch(e){return {reply:raw,tr:"",ok:true,right:"",errors:[]}}
 }
 async function ask(){
   chat.busy=true;chat.err="";paint();
   try{
-    if(!smp&&window.claude)smp=await claude.use("sample");
+    
     {
-      const r=smp?await smp.json(hist(),{cache:false,modelTier:"quick"}):await linguaAI(hist());
+      const r=await linguaAI(hist());
       const last=chat.m[chat.m.length-1];
       if(last&&last.r==="u"){const er=(Array.isArray(r.errors)?r.errors:[]).map(e=>({wrong:String(e.wrong||""),right:String(e.right||""),why:String(e.why||"")}));const rt=String(r.right||"");last.fb={ok:r.ok!==false&&!er.length&&!rt,right:rt,errors:er}}
       const m={r:"a",it:String(r.reply||""),tr:String(r.tr||"")};chat.m.push(m);chat.busy=false;
@@ -494,7 +488,7 @@ function sub(){
   if(id==="kart")return card();
   if(id==="ogr")return learned();
   if(id==="chat")return chatView();
-  if(id==="profil")return`<button class="back" data-b="1">‹ Geri</button><h3>Profil</h3><div class="card"><b>Ana dil</b><div class="opt">${Object.keys(LN).map(k=>`<button data-nl="${k}" aria-pressed="${k===S.nl}">${FL[k]} ${LN[k]}</button>`).join("")}</div><b>Öğrenilecek dil</b><div class="opt">${Object.keys(LN).map(k=>`<button data-tl="${k}" aria-pressed="${k===S.tl}">${FL[k]} ${LN[k]}</button>`).join("")}</div><p class="info"><span>${pairCount()} kelime bu dil çifti için hazır. Yapay zekâ sohbeti her dil çiftinde çalışır.</span></p><b>Tema</b><div class="opt" id="th"><button data-th="auto">Otomatik</button><button data-th="light">Açık</button><button data-th="dark">Koyu</button></div><b>Günlük pratik hedefi</b><div class="opt">${[5,10,15,20].map(g=>`<button data-g="${g}" aria-pressed="${g==S.goal}">${g} dk</button>`).join("")}</div><b>Uygulama sürümü: 1.0.11</b><div class="opt"><button id="upd">Güncellemeyi kontrol et</button></div></div>`;
+  if(id==="profil")return`<button class="back" data-b="1">‹ Geri</button><h3>Profil</h3><div class="card"><b>Ana dil</b><div class="opt">${Object.keys(LN).map(k=>`<button data-nl="${k}" aria-pressed="${k===S.nl}">${FL[k]} ${LN[k]}</button>`).join("")}</div><b>Öğrenilecek dil</b><div class="opt">${Object.keys(LN).map(k=>`<button data-tl="${k}" aria-pressed="${k===S.tl}">${FL[k]} ${LN[k]}</button>`).join("")}</div><p class="info"><span>${pairCount()} kelime bu dil çifti için hazır. Yapay zekâ sohbeti her dil çiftinde çalışır.</span></p><b>Tema</b><div class="opt" id="th"><button data-th="auto">Otomatik</button><button data-th="light">Açık</button><button data-th="dark">Koyu</button></div><b>Günlük pratik hedefi</b><div class="opt">${[5,10,15,20].map(g=>`<button data-g="${g}" aria-pressed="${g==S.goal}">${g} dk</button>`).join("")}</div><b>Uygulama sürümü: 1.0.12</b><div class="opt"><button id="upd">Güncellemeyi kontrol et</button></div></div>`;
   const msg=id==="gun"?"Bu gün için kayıtlı kelime yok.":id==="hikaye"?"Önce günlük görevleri tamamla.":"Kelimeler eklendiğinde burası çalışacak.";
   return`<button class="back" data-b="1">‹ Geri</button><div class="empty"><span class="ib" style="--h:210">${ic}</span><h3>${t}</h3><p>Henüz kelime eklenmedi. ${msg}</p></div>`;
 }
@@ -731,6 +725,14 @@ function fzDetail(v){
   return bk+`<p class="info"><span>${esc(E[1])}${tg.irr!==undefined?(tg.irr?" · Düzensiz fiil":" · Kurallı fiil"):""}</span></p>`+T.map(t=>`<div class="card cj"><b>${t[1]}</b> <small>${t[2]}</small>${tg[t[0]].map((x,i)=>x?`<div class="cl"><span>${esc(tl==="it"&&!/^(io|tu|lui|lei|noi|voi|loro)\s/i.test(x)?PR[i]+" "+x:x)}<small class="ts">${nt&&nt[t[0]]&&nt[t[0]][i]?esc(nt[t[0]][i]):"Çekimli çeviri henüz mevcut değil"}</small></span><button class="ic mini" data-sp="${esc(x)}" aria-label="Dinle">🔊</button></div>`:"").join("")}</div>`).join("")+`<p class="info"><span>Çekimler kurallara göre otomatik üretildi, nadir istisnalar olabilir.</span></p>`+verbLesson(id,tg,nt,tl,nl);
 }
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="ci")send()});
+if(!window.claude && (window.SpeechRecognition||window.webkitSpeechRecognition)){
+const R=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,on=false;
+dic={active:()=>on,stop:()=>{if(rec)rec.stop()},start:async({language})=>{
+if(chat.busy)return;rec=new R();rec.lang=({it:"it-IT",tr:"tr-TR",en:"en-US",de:"de-DE",ku:"ku-TR"})[language]||"it-IT";rec.continuous=false;rec.interimResults=false;
+rec.onstart=()=>{on=true;setStatus()};rec.onend=()=>{on=false;setStatus()};rec.onerror=e=>{on=false;chat.err="Mikrofon: "+e.error;paint()};
+rec.onresult=e=>{const t=Array.from(e.results).map(x=>x[0].transcript).join(" ");if(chat.voice&&chat.sc){chat.buf=t;vsend()}else{const i=document.getElementById("ci");if(i)i.value=(i.value+" "+t).trim()}};rec.start();
+}};
+}
 try{if(window.claude)claude.use("dictation").then(d=>{if(!d)return;dic=d;
   d.onFinal(({text})=>{if(SS&&SS.st==="quiz"&&!SS.lock){const it=SS.q[SS.qi];if(it&&it.k==="say"){const n1=nzp(text),n2=nzp(it.w.i);if(n1&&(n1.includes(n2)||(n2.includes(n1)&&n1.length>2)))ansQ(true);else{it.tries=(it.tries||0)+1;it.heard=text;if(it.tries>=3)ansQ(false);else paintSes()}return}}if(chat.voice&&chat.sc){if(chat.busy||chat.talk)return;chat.buf=((chat.buf||"")+" "+text).trim();clearTimeout(chat.tm);chat.tm=setTimeout(vsend,1400);return}const i=document.getElementById("ci");if(i)i.value=(i.value+" "+text).trim()});
   d.onState(({state})=>{const b=document.getElementById("mic");if(b)b.textContent=state==="listening"?"⏹":"🎤";setStatus()});
@@ -744,6 +746,6 @@ document.addEventListener("keydown",e=>{if(!view||!view.startsWith("kart"))retur
 buildView();
 render();
 </script>
-<script src="update.js?v=1.0.11"></script>
+<script src="update.js?v=1.0.12"></script>
 </body>
 </html>
