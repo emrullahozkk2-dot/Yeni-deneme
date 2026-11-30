@@ -108,7 +108,7 @@ nav button[aria-current="page"]{color:var(--pri)}nav button[aria-current="page"]
 .amb{align-self:center;background:rgba(255,255,255,.12);border-radius:30px;padding:14px 26px;text-align:center;margin-bottom:16px}.amb small{display:block;opacity:.7}.ctl2{display:flex;gap:16px;justify-content:center;margin:16px 0}.ic.mic{background:#d64550;color:#fff;border:0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
-<meta name="app-version" content="1.0.15">
+<meta name="app-version" content="1.0.16">
 <script src="https://js.puter.com/v2/"></script></head>
 <body>
 <main id="app"></main>
@@ -490,7 +490,7 @@ function sub(){
   if(id==="kart")return card();
   if(id==="ogr")return learned();
   if(id==="chat")return chatView();
-  if(id==="profil")return`<button class="back" data-b="1">‹ Geri</button><h3>Profil</h3><div class="card"><b>Ana dil</b><div class="opt">${Object.keys(LN).map(k=>`<button data-nl="${k}" aria-pressed="${k===S.nl}">${FL[k]} ${LN[k]}</button>`).join("")}</div><b>Öğrenilecek dil</b><div class="opt">${Object.keys(LN).map(k=>`<button data-tl="${k}" aria-pressed="${k===S.tl}">${FL[k]} ${LN[k]}</button>`).join("")}</div><p class="info"><span>${pairCount()} kelime bu dil çifti için hazır. Yapay zekâ sohbeti her dil çiftinde çalışır.</span></p><b>Tema</b><div class="opt" id="th"><button data-th="auto">Otomatik</button><button data-th="light">Açık</button><button data-th="dark">Koyu</button></div><b>Günlük pratik hedefi</b><div class="opt">${[5,10,15,20].map(g=>`<button data-g="${g}" aria-pressed="${g==S.goal}">${g} dk</button>`).join("")}</div><b>Uygulama sürümü: 1.0.15</b><div class="opt"><button id="upd">Güncellemeyi kontrol et</button></div></div>`;
+  if(id==="profil")return`<button class="back" data-b="1">‹ Geri</button><h3>Profil</h3><div class="card"><b>Ana dil</b><div class="opt">${Object.keys(LN).map(k=>`<button data-nl="${k}" aria-pressed="${k===S.nl}">${FL[k]} ${LN[k]}</button>`).join("")}</div><b>Öğrenilecek dil</b><div class="opt">${Object.keys(LN).map(k=>`<button data-tl="${k}" aria-pressed="${k===S.tl}">${FL[k]} ${LN[k]}</button>`).join("")}</div><p class="info"><span>${pairCount()} kelime bu dil çifti için hazır. Yapay zekâ sohbeti her dil çiftinde çalışır.</span></p><b>Tema</b><div class="opt" id="th"><button data-th="auto">Otomatik</button><button data-th="light">Açık</button><button data-th="dark">Koyu</button></div><b>Günlük pratik hedefi</b><div class="opt">${[5,10,15,20].map(g=>`<button data-g="${g}" aria-pressed="${g==S.goal}">${g} dk</button>`).join("")}</div><b>Uygulama sürümü: 1.0.16</b><div class="opt"><button id="upd">Güncellemeyi kontrol et</button></div></div>`;
   const msg=id==="gun"?"Bu gün için kayıtlı kelime yok.":id==="hikaye"?"Önce günlük görevleri tamamla.":"Kelimeler eklendiğinde burası çalışacak.";
   return`<button class="back" data-b="1">‹ Geri</button><div class="empty"><span class="ib" style="--h:210">${ic}</span><h3>${t}</h3><p>Henüz kelime eklenmedi. ${msg}</p></div>`;
 }
@@ -563,6 +563,8 @@ function buildQuiz(){
 }
 function finishQ(){const s=SS;s.st="done";if(s.mode==="new"){s.sel.forEach(w=>{S.vk[wkey(w)]=true;S.xp=(S.xp||0)+5});save()}paintSes()}
 const hd=(p,x)=>`<div class="sh"><button class="sx" data-sa="close" aria-label="Kapat">✕</button><div class="spb"><i style="width:${p}%"></i></div><span class="spc">${x!==undefined?x:p+"%"}</span></div>`;
+const wordIcons={"essere":"🧍","avere":"🤲","fare":"🛠️","andare":"🚶","venire":"👋","stare":"🧍","dire":"🗣️","vedere":"👀","sapere":"🧠","potere":"💪","volere":"🙋","dovere":"📋","parlare":"🗣️","lavorare":"💼","studiare":"📚","imparare":"💡","capire":"💡","ascoltare":"👂","guardare":"👀","prendere":"🤲","dare":"🎁","trovare":"🔎","cercare":"🔍","abitare":"🏠","grande":"🐘","piccolo":"🐭","bello":"🌷","nuovo":"✨","stanco":"😴","felice":"😊","triste":"😢","caldo":"☀️","freddo":"❄️","veloce":"🏃","lento":"🐢","facile":"👍","difficile":"🧩"};
+function wordVisual(w){const id=(TW[w.c]?.[w.l]||[]).find(v=>v[0]===w.i)?.[2]||w.i;const icon=EM[w.i]||wordIcons[id];const category=({"Fiiller":"🏃","Sıfatlar":"🎨","İnsanlar":"👥","Yiyecekler":"🍽️","Hayvanlar":"🐾","Ulaşım":"🚗","Ev":"🏠"})[w.c]||"📚";return `<div class="art" style="min-height:110px;max-height:160px;background:hsl(${hue(w.i)} 65% 92%);color:#182a40"><span class="ae" role="img" aria-label="${esc(icon?w.t:w.c)}">${icon||category}</span>${icon?"":'<small>Konuyu temsil eden simge</small>'}</div>`}
 const art=(w,label,fb)=>{const e=EM[w.i];return`<div class="art" style="--h:${hue(w.i)}">${e?`<span class="ae">${e}</span>`:`<span class="at">${esc(fb!==undefined?fb:label)}</span>`}${e&&label?`<span class="lbl">${esc(label)}</span>`:""}</div>`};
 const btn=(c,t,a)=>`<button class="t3 ${c}" data-sa="${a}"><span style="flex:1;text-align:center">${t}</span></button>`;
 function paintSes(){
@@ -572,11 +574,11 @@ function paintSes(){
   else if(s.st==="pick"){
     const w=s.pool[s.pi],c=2*Math.PI*54,pr=s.sel.length/s.n;
     h=`<div class="sh"><button class="sx" data-sa="close" aria-label="Kapat">✕</button></div><svg class="ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="9"/><circle cx="60" cy="60" r="54" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c*pr} ${c}" transform="rotate(-90 60 60)"/><text x="60" y="68" text-anchor="middle" fill="#fff" font-size="26" font-weight="800">${s.sel.length} / ${s.n}</text></svg><p class="pt">Öğrenmeye başlamak için ${s.n} kelime seçmelisin.</p>
-    <div class="wc">${EM[w.i]?`<span class="ae">${EM[w.i]}</span>`:""}<div class="w1">${esc(w.i)}</div><small>${esc(w.c)} · ${w.l}</small><div class="w2">${esc(w.t)}</div>${btn("b","ÖĞRENMEK İSTİYORUM","want")}<button class="kn" data-sa="know">BUNU BİLİYORUM</button></div>
+    <div class="wc">${wordVisual(w)}<div class="w1">${esc(w.i)}</div><button class="ic" data-sa="say" aria-label="Kelimeyi dinle">🔊</button><small>${esc(w.c)} · ${w.l}</small><div class="w2">${esc(w.t)}</div>${btn("b","ÖĞRENMEK İSTİYORUM","want")}<button class="kn" data-sa="know">BUNU BİLİYORUM</button></div>
     <div class="pn"><button class="sx" data-sa="prev" aria-label="Önceki">‹</button><button class="sx" data-sa="auto">OTOMATİK SEÇİM</button><button class="sx" data-sa="next" aria-label="Sonraki">›</button></div>`;
   }else if(s.st==="study"){
     const w=s.sel[s.si];
-    h=hd(Math.round(s.si/s.sel.length*100),`${s.si+1}/${s.sel.length}`)+`<button class="sc" data-sa="flip" aria-label="Kartı çevir">${s.flip?`<div class="yl"><div class="w1">${esc(w.t)}</div></div><div class="w1">${esc(w.i)}</div>`:`${art(w,"",w.c)}<div class="w1">${esc(w.i)}</div><small>${esc(w.c)} · Türkçesi için dokun</small>`}</button><div class="row"><button class="ic" data-sa="say" aria-label="Dinle">🔊</button></div><div style="height:12px"></div>`+btn("b","Anladım","got");
+    h=hd(Math.round(s.si/s.sel.length*100),`${s.si+1}/${s.sel.length}`)+`<button class="sc" data-sa="flip" aria-label="Kartı çevir">${s.flip?`<div class="yl"><div class="w1">${esc(w.t)}</div></div><div class="w1">${esc(w.i)}</div>`:`${wordVisual(w)}<div class="w1">${esc(w.i)}</div><small>${esc(w.c)} · Türkçesi için dokun</small>`}</button><div class="row"><button class="ic" data-sa="say" aria-label="Dinle">🔊</button></div><div style="height:12px"></div>`+btn("b","Anladım","got");
   }else if(s.st==="med"){
     const w=s.sel[s.si];el.className="ses med";
     h=`<div class="sh"><button class="sx" data-sa="close" aria-label="Kapat">←</button><b style="flex:1">Meditasyon</b><span class="spc">${s.si+1}/${s.sel.length}</span></div><div class="mw"><div class="w1 y">${esc(w.i)}</div><hr class="ml"><div class="w1 p">${esc(w.t)}</div></div><div class="amb"><small>Arka plan sesi</small><b>Rahatlama</b></div><div class="ctl"><span>⏱ <b id="mtm">${fmtT(s.el||0)}</b></span><button class="ic big2" style="margin-left:auto" data-sa="pause" aria-label="Duraklat">${s.paused?"▶":"⏸"}</button><button class="ic big2" data-sa="close" aria-label="Durdur">⏹</button></div>`;
@@ -605,7 +607,7 @@ function paintSes(){
     }
     if(!it.sp&&/^(tr|pic|ls|say|rec)$/.test(it.k)){it.sp=1;setTimeout(()=>{if(SS===s&&s.q[s.qi]===it)speak(w.i)},300)}
   }
-  el.innerHTML=h;
+  el.innerHTML=h;if(s.st==="pick"||s.st==="study"){const w=s.st==="pick"?s.pool[s.pi]:s.sel[s.si];const k=s.st+"|"+(s.st==="pick"?s.pi:s.si)+"|"+w?.i;if(w&&s.lastSpoken!==k){s.lastSpoken=k;speak(w.i)}}
 }
 function ansQ(ok){
   const s=SS,it=s.q[s.qi],hk=wkey(it.w);s.lock=true;it.res=ok;
@@ -618,7 +620,7 @@ function pushCh(c){const s=SS,it=s.q[s.qi],L=it.w.i.replace(/ /g,"").split("");s
 function sesAct(d){
   const s=SS;if(!s)return;const a=d.sa;
   const end=()=>{if(s.pi>=s.pool.length){if(s.sel.length)return study();s.st="none";return paintSes()}paintSes()};
-  const study=()=>{s.st="study";s.si=0;s.flip=false;paintSes();speak(s.sel[0].i)};
+  const study=()=>{s.st="study";s.si=0;s.flip=false;paintSes()};
   if(a==="close")return closeSes();
   if(a==="again"){return openSes(s.t,"new",false)}
   if(a==="cnt"){s.n=+d.cn;s.st="go";return beginSes()}
@@ -628,11 +630,11 @@ function sesAct(d){
   if(a==="next"){s.pi++;return end()}
   if(a==="auto"){for(let i=s.pi;i<s.pool.length&&s.sel.length<s.n;i++){const w=s.pool[i];if(!S.vk[wkey(w)]&&!s.sel.includes(w))s.sel.push(w)}return s.sel.length?study():end()}
   if(a==="flip"){s.flip=!s.flip;paintSes();if(s.flip)speak(s.sel[s.si].i);return}
-  if(a==="got"){s.si++;s.flip=false;if(s.si>=s.sel.length)return buildQuiz();paintSes();speak(s.sel[s.si].i);return}
+  if(a==="got"){s.si++;s.flip=false;if(s.si>=s.sel.length)return buildQuiz();paintSes();return}
   if(a==="pause"){s.paused=!s.paused;return paintSes()}
   if(a==="sprev"||a==="snext"){clearTimeout(s.tm);clearTimeout(s.tm2);s.si=(s.si+(a==="snext"?1:-1)+s.sel.length)%s.sel.length;return medStep()}
   const it=s.q[s.qi];
-  if(a==="say"){speak((it?it.w:s.sel[s.si]).i);return}
+  if(a==="say"){const w=s.st==="pick"?s.pool[s.pi]:s.st==="study"?s.sel[s.si]:it?.w||s.sel[s.si];if(w)speak(w.i);return}
   if(!it||s.lock)return;
   if(a==="mic"){if(dic){if(dic.active())dic.stop();else dic.start({language:S.tl}).catch(()=>{})}return}
   if(a==="good")return ansQ(true);
@@ -748,6 +750,6 @@ document.addEventListener("keydown",e=>{if(!view||!view.startsWith("kart"))retur
 buildView();
 render();
 </script>
-<script src="update.js?v=15"></script>
+<script src="update.js?v=16"></script>
 </body>
 </html>
