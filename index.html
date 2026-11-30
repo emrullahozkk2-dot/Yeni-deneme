@@ -108,7 +108,7 @@ nav button[aria-current="page"]{color:var(--pri)}nav button[aria-current="page"]
 .amb{align-self:center;background:rgba(255,255,255,.12);border-radius:30px;padding:14px 26px;text-align:center;margin-bottom:16px}.amb small{display:block;opacity:.7}.ctl2{display:flex;gap:16px;justify-content:center;margin:16px 0}.ic.mic{background:#d64550;color:#fff;border:0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
-<meta name="app-version" content="1.0.20">
+<meta name="app-version" content="1.0.21">
 <script src="https://js.puter.com/v2/"></script></head>
 <body>
 <main id="app"></main>
@@ -490,7 +490,7 @@ function sub(){
   if(id==="kart")return card();
   if(id==="ogr")return learned();
   if(id==="chat")return chatView();
-  if(id==="profil")return`<button class="back" data-b="1">‹ Geri</button><h3>Profil</h3><div class="card"><b>Ana dil</b><div class="opt">${Object.keys(LN).map(k=>`<button data-nl="${k}" aria-pressed="${k===S.nl}">${FL[k]} ${LN[k]}</button>`).join("")}</div><b>Öğrenilecek dil</b><div class="opt">${Object.keys(LN).map(k=>`<button data-tl="${k}" aria-pressed="${k===S.tl}">${FL[k]} ${LN[k]}</button>`).join("")}</div><p class="info"><span>${pairCount()} kelime bu dil çifti için hazır. Yapay zekâ sohbeti her dil çiftinde çalışır.</span></p><b>Tema</b><div class="opt" id="th"><button data-th="auto">Otomatik</button><button data-th="light">Açık</button><button data-th="dark">Koyu</button></div><b>Günlük pratik hedefi</b><div class="opt">${[5,10,15,20].map(g=>`<button data-g="${g}" aria-pressed="${g==S.goal}">${g} dk</button>`).join("")}</div><b>Uygulama sürümü: 1.0.20</b><div class="opt"><button id="upd">Güncellemeyi kontrol et</button></div></div>`;
+  if(id==="profil")return`<button class="back" data-b="1">‹ Geri</button><h3>Profil</h3><div class="card"><b>Ana dil</b><div class="opt">${Object.keys(LN).map(k=>`<button data-nl="${k}" aria-pressed="${k===S.nl}">${FL[k]} ${LN[k]}</button>`).join("")}</div><b>Öğrenilecek dil</b><div class="opt">${Object.keys(LN).map(k=>`<button data-tl="${k}" aria-pressed="${k===S.tl}">${FL[k]} ${LN[k]}</button>`).join("")}</div><p class="info"><span>${pairCount()} kelime bu dil çifti için hazır. Yapay zekâ sohbeti her dil çiftinde çalışır.</span></p><b>Tema</b><div class="opt" id="th"><button data-th="auto">Otomatik</button><button data-th="light">Açık</button><button data-th="dark">Koyu</button></div><b>Günlük pratik hedefi</b><div class="opt">${[5,10,15,20].map(g=>`<button data-g="${g}" aria-pressed="${g==S.goal}">${g} dk</button>`).join("")}</div><b>Uygulama sürümü: 1.0.21</b><div class="opt"><button id="upd">Güncellemeyi kontrol et</button></div></div>`;
   const msg=id==="gun"?"Bu gün için kayıtlı kelime yok.":id==="hikaye"?"Önce günlük görevleri tamamla.":"Kelimeler eklendiğinde burası çalışacak.";
   return`<button class="back" data-b="1">‹ Geri</button><div class="empty"><span class="ib" style="--h:210">${ic}</span><h3>${t}</h3><p>Henüz kelime eklenmedi. ${msg}</p></div>`;
 }
@@ -600,7 +600,7 @@ function paintSes(){
       const L=w.i.replace(/ /g,"").split("");
       it.tl=it.tl||shuf(Object.entries(L.reduce((m,c)=>(m[c]=(m[c]||0)+1,m),{})));
       let x=0;const sl=[...w.i].map(ch=>ch===" "?`<span class="slot sp"></span>`:`<span class="slot">${esc(s.typed[x++]||"")}</span>`).join("");
-      h+=art(w,w.t)+`<div class="slots">${sl}</div><p class="qt">${s.lock?(it.res?"Doğru!":"Doğrusu: "+esc(w.i)):"Kelimeyi yaz"}</p><div class="tiles">${it.tl.map(([c,n])=>{const left=n-s.typed.filter(y=>y===c).length;return`<button class="tile" data-sa="tile" data-c="${esc(c)}" ${left<=0||s.lock?"disabled":""}>${esc(c)}${n>1?`<sup>${left}</sup>`:""}</button>`}).join("")}</div>
+      h+=art(w,w.t)+`<div class="slots">${sl}</div><p class="qt">${s.lock?(it.res?"Doğru!":"Doğrusu: "+esc(w.i)):(it.letterNotice||"Kelimeyi yaz")}</p><div class="tiles">${it.tl.map(([c,n])=>{const left=n-s.typed.filter(y=>y===c).length;return`<button class="tile" data-sa="tile" data-c="${esc(c)}" ${left<=0||s.lock?"disabled":""}>${esc(c)}${n>1?`<sup>${left}</sup>`:""}</button>`}).join("")}</div>
       <div class="ctl"><button class="ic" data-sa="say" aria-label="Dinle">🔊</button><button class="ic" data-sa="slow" aria-label="Yavaş dinle">🐢</button><button class="ic" data-sa="hint" aria-label="İpucu">❓</button><button class="ic" data-sa="bk" aria-label="Sil">⌫</button><button class="atla" data-sa="skip">Atla</button></div>`;
     }
     if(!it.sp&&/^(tr|pic|ls|say|rec)$/.test(it.k)){it.sp=1;setTimeout(()=>{if(SS===s&&s.q[s.qi]===it)speak(w.i)},300)}
@@ -609,12 +609,12 @@ function paintSes(){
 }
 function ansQ(ok){
   const s=SS,it=s.q[s.qi],hk=wkey(it.w);s.lock=true;it.res=ok;
-  if(!ok)S.hard[hk]=(S.hard[hk]||0)+2;else if(S.hard[hk]){S.hard[hk]--;if(S.hard[hk]<=0)delete S.hard[hk]}save();
+  if(!ok)S.hard[hk]=(S.hard[hk]||0)+(it.revealed?5:2);else if(S.hard[hk]){S.hard[hk]--;if(S.hard[hk]<=0)delete S.hard[hk]}save();
   if(!ok&&!it.retry)s.q.push({k:it.k==="pic"?"it":it.k,w:it.w,retry:true});
   paintSes();
-  setTimeout(()=>{if(SS!==s)return;s.qi++;s.lock=false;s.typed=[];if(s.qi>=s.q.length)finishQ();else paintSes()},ok?650:1400);
+  setTimeout(()=>{if(SS!==s)return;s.qi++;s.lock=false;s.typed=[];if(s.qi>=s.q.length)finishQ();else paintSes()},it.revealed?3000:ok?1100:1400);
 }
-function pushCh(c){const s=SS,it=s.q[s.qi],L=it.w.i.replace(/ /g,"").split("");s.typed.push(c);if(s.typed.length>=L.length)ansQ(s.typed.join("")===L.join(""));else paintSes()}
+function pushCh(c){const s=SS,it=s?.q[s.qi];if(!it||s.lock||!c)return;const L=it.w.i.replace(/ /g,"").split(""),pos=s.typed.length;if(c!==L[pos]){it.letterErrors=it.letterErrors||{};const n=it.letterErrors[pos]=(it.letterErrors[pos]||0)+1;it.letterNotice="Yanlış harf · "+n+"/5";if(n>=5){it.revealed=true;s.typed=L.slice();return ansQ(false)}return paintSes()}it.letterNotice="";s.typed.push(c);if(s.typed.length>=L.length){speak(it.w.i);return ansQ(true)}paintSes()}
 function sesAct(d){
   const s=SS;if(!s)return;const a=d.sa;
   const end=()=>{if(s.pi>=s.pool.length){if(s.sel.length)return study();s.st="none";return paintSes()}paintSes()};
@@ -640,7 +640,7 @@ function sesAct(d){
   if(a==="rec")return recToggle(it);
   if(a==="play"){if(it.url)new Audio(it.url).play().catch(()=>{});return}
   if(a==="slow")return speakR(it.w.i,.5);
-  if(a==="opt"){it.pick=+d.ix;return ansQ(it.o[it.pick]===it.w)}
+  if(a==="opt"){it.pick=+d.ix;const ok=it.o[it.pick]===it.w;if(ok)speak(it.w.i);return ansQ(ok)}
   if(a==="tile")return pushCh(d.c);
   if(a==="bk"){s.typed.pop();return paintSes()}
   if(a==="hint"){const L=it.w.i.replace(/ /g,"").split("");if(!s.typed.every((c,i)=>c===L[i]))s.typed=[];return pushCh(L[s.typed.length])}
@@ -748,6 +748,6 @@ document.addEventListener("keydown",e=>{if(!view||!view.startsWith("kart"))retur
 buildView();
 render();
 </script>
-<script src="update.js?v=20"></script>
+<script src="update.js?v=21"></script>
 </body>
 </html>
