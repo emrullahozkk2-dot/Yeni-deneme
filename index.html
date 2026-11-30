@@ -108,7 +108,7 @@ nav button[aria-current="page"]{color:var(--pri)}nav button[aria-current="page"]
 .amb{align-self:center;background:rgba(255,255,255,.12);border-radius:30px;padding:14px 26px;text-align:center;margin-bottom:16px}.amb small{display:block;opacity:.7}.ctl2{display:flex;gap:16px;justify-content:center;margin:16px 0}.ic.mic{background:#d64550;color:#fff;border:0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
-<meta name="app-version" content="1.0.10">
+<meta name="app-version" content="1.0.11">
 </head>
 <body>
 <main id="app"></main>
@@ -450,17 +450,17 @@ function hist(){
 }
 async function linguaAI(messages){
 let key=sessionStorage.getItem("lingua-gemini-key");if(!key){key=prompt("Gemini API anahtarınızı girin.");if(!key)throw Error("key_missing");key=key.trim();sessionStorage.setItem("lingua-gemini-key",key)}
-let status=503;
-for(const model of ["gemini-flash-latest","gemini-2.5-flash","gemini-2.5-flash-lite"]){
-for(let attempt=0;attempt<2;attempt++){
-let res;try{res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+model+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({contents:messages.map(m=>({role:m.role==="assistant"?"model":"user",parts:[{text:m.content}]})),generationConfig:{responseMimeType:"application/json"}})})}catch(e){if(attempt===0){await new Promise(r=>setTimeout(r,1500));continue}break}
-status=res.status;if(res.ok){const data=await res.json();return JSON.parse(data.candidates[0].content.parts.map(p=>p.text||"").join(""))}
-if(status===401||status===403){sessionStorage.removeItem("lingua-gemini-key");throw Error("Gemini HTTP "+status)}
-if(status===404||status===429)break;
-if(status!==503&&status!==502&&status!==500&&status!==504)throw Error("Gemini HTTP "+status);
-if(attempt===0)await new Promise(r=>setTimeout(r,1500));
-}}
-throw Error("Gemini HTTP "+status);
+const base="https://generativelanguage.googleapis.com/v1beta/";
+async function request(path,body){const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),25000);try{return await fetch(base+path,{method:body?"POST":"GET",headers:{"Content-Type":"application/json","x-goog-api-key":key},signal:ctl.signal,...(body?{body:JSON.stringify(body)}:{})})}finally{clearTimeout(timer)}}
+let models=["gemini-3.8-flash","gemini-flash-latest","gemini-2.5-flash-lite","gemini-2.5-flash"];
+let list;try{list=await request("models?pageSize=100")}catch(e){throw Error("Model listesi bağlantısı başarısız: "+e.name)}
+if(!list.ok){if([400,401,403].includes(list.status))sessionStorage.removeItem("lingua-gemini-key");throw Error("Gemini model listesi HTTP "+list.status)}
+const available=(await list.json()).models||[];const names=available.filter(m=>(m.supportedGenerationMethods||[]).includes("generateContent")).map(m=>m.name.replace("models/",""));models=models.filter(m=>names.includes(m));if(!models.length)throw Error("Desteklenen Flash modeli bulunamadı.");
+let failures=[];
+for(const model of models.slice(0,3)){
+try{const res=await request("models/"+model+":generateContent",{contents:[{role:"user",parts:[{text:messages.map(m=>m.role+": "+m.content).join("\n")}]}],generationConfig:{maxOutputTokens:2048,responseMimeType:"application/json"}});const data=await res.json();if(res.ok){const raw=data.candidates?.[0]?.content?.parts?.filter(p=>!p.thought).map(p=>p.text||"").join("");if(!raw)throw Error("Boş cevap");return JSON.parse(raw.replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,""))}failures.push(model+": HTTP "+res.status+" "+(data.error?.status||""));if([401,403].includes(res.status)){sessionStorage.removeItem("lingua-gemini-key");break}if(res.status===429)break;await new Promise(r=>setTimeout(r,2000+Math.random()*1000))}catch(e){failures.push(model+": "+e.name+" "+e.message)}
+}
+throw Error("AI bağlantı raporu: "+failures.join(" | "));
 }
 async function ask(){
   chat.busy=true;chat.err="";paint();
@@ -474,7 +474,7 @@ async function ask(){
       if(chat.voice){chat.talk=true;paint();say(m.it,()=>setTimeout(()=>{chat.talk=false;setStatus()},700))}
       else if(S.auto)speak(m.it);
     }
-  }catch(e){chat.err=e&&e.code==="rate_limited"?"Çok hızlı gittin, biraz bekle.":e&&e.code==="not_granted"?"Yapay zekâ izni verilmedi.":e.message==="key_missing"?"Ücretsiz Gemini API anahtarı gerekli. aistudio.google.com/apikey adresinden alabilirsin.":e.message==="Gemini HTTP 503"?"Google sunucusu geçici olarak yoğun. Alternatif modeller de yanıt vermedi. Biraz sonra tekrar deneyin.":e.message?.startsWith("Gemini HTTP")?"Gemini bağlantısı başarısız: "+e.message+" (anahtar, kota veya model erişimini kontrol et).":"Bir sorun oldu, tekrar dene."}
+  }catch(e){chat.err=e&&e.code==="rate_limited"?"Çok hızlı gittin, biraz bekle.":e&&e.code==="not_granted"?"Yapay zekâ izni verilmedi.":e.message==="key_missing"?"Ücretsiz Gemini API anahtarı gerekli. aistudio.google.com/apikey adresinden alabilirsin.":e.message==="Gemini HTTP 503"?"Google sunucusu geçici olarak yoğun. Alternatif modeller de yanıt vermedi. Biraz sonra tekrar deneyin.":e.message?.startsWith("Gemini HTTP")?"Gemini bağlantısı başarısız: "+e.message+" (anahtar, kota veya model erişimini kontrol et).":String(e.message||"Bir sorun oldu, tekrar dene.")}
   chat.busy=false;paint();
 }
 function send(){const i=document.getElementById("ci"),t=i?i.value.trim():"";if(!t||chat.busy)return;i.value="";chat.m.push({r:"u",t});paint();ask()}
@@ -494,7 +494,7 @@ function sub(){
   if(id==="kart")return card();
   if(id==="ogr")return learned();
   if(id==="chat")return chatView();
-  if(id==="profil")return`<button class="back" data-b="1">‹ Geri</button><h3>Profil</h3><div class="card"><b>Ana dil</b><div class="opt">${Object.keys(LN).map(k=>`<button data-nl="${k}" aria-pressed="${k===S.nl}">${FL[k]} ${LN[k]}</button>`).join("")}</div><b>Öğrenilecek dil</b><div class="opt">${Object.keys(LN).map(k=>`<button data-tl="${k}" aria-pressed="${k===S.tl}">${FL[k]} ${LN[k]}</button>`).join("")}</div><p class="info"><span>${pairCount()} kelime bu dil çifti için hazır. Yapay zekâ sohbeti her dil çiftinde çalışır.</span></p><b>Tema</b><div class="opt" id="th"><button data-th="auto">Otomatik</button><button data-th="light">Açık</button><button data-th="dark">Koyu</button></div><b>Günlük pratik hedefi</b><div class="opt">${[5,10,15,20].map(g=>`<button data-g="${g}" aria-pressed="${g==S.goal}">${g} dk</button>`).join("")}</div><b>Uygulama sürümü: 1.0.10</b><div class="opt"><button id="upd">Güncellemeyi kontrol et</button></div></div>`;
+  if(id==="profil")return`<button class="back" data-b="1">‹ Geri</button><h3>Profil</h3><div class="card"><b>Ana dil</b><div class="opt">${Object.keys(LN).map(k=>`<button data-nl="${k}" aria-pressed="${k===S.nl}">${FL[k]} ${LN[k]}</button>`).join("")}</div><b>Öğrenilecek dil</b><div class="opt">${Object.keys(LN).map(k=>`<button data-tl="${k}" aria-pressed="${k===S.tl}">${FL[k]} ${LN[k]}</button>`).join("")}</div><p class="info"><span>${pairCount()} kelime bu dil çifti için hazır. Yapay zekâ sohbeti her dil çiftinde çalışır.</span></p><b>Tema</b><div class="opt" id="th"><button data-th="auto">Otomatik</button><button data-th="light">Açık</button><button data-th="dark">Koyu</button></div><b>Günlük pratik hedefi</b><div class="opt">${[5,10,15,20].map(g=>`<button data-g="${g}" aria-pressed="${g==S.goal}">${g} dk</button>`).join("")}</div><b>Uygulama sürümü: 1.0.11</b><div class="opt"><button id="upd">Güncellemeyi kontrol et</button></div></div>`;
   const msg=id==="gun"?"Bu gün için kayıtlı kelime yok.":id==="hikaye"?"Önce günlük görevleri tamamla.":"Kelimeler eklendiğinde burası çalışacak.";
   return`<button class="back" data-b="1">‹ Geri</button><div class="empty"><span class="ib" style="--h:210">${ic}</span><h3>${t}</h3><p>Henüz kelime eklenmedi. ${msg}</p></div>`;
 }
@@ -744,6 +744,6 @@ document.addEventListener("keydown",e=>{if(!view||!view.startsWith("kart"))retur
 buildView();
 render();
 </script>
-<script src="update.js?v=1.0.10"></script>
+<script src="update.js?v=1.0.11"></script>
 </body>
 </html>
