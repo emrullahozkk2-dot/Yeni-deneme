@@ -108,7 +108,7 @@ nav button[aria-current="page"]{color:var(--pri)}nav button[aria-current="page"]
 .amb{align-self:center;background:rgba(255,255,255,.12);border-radius:30px;padding:14px 26px;text-align:center;margin-bottom:16px}.amb small{display:block;opacity:.7}.ctl2{display:flex;gap:16px;justify-content:center;margin:16px 0}.ic.mic{background:#d64550;color:#fff;border:0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
-<meta name="app-version" content="1.0.13">
+<meta name="app-version" content="1.0.14">
 <script src="https://js.puter.com/v2/"></script></head>
 <body>
 <main id="app"></main>
@@ -409,8 +409,9 @@ function practice(){
 }
 const SC=[["Serbest sohbet","💬","Aklına gelen her şeyi konuş"],["Kafede sipariş","☕","Barista ile konuş"],["Doktorda","🩺","Şikayetini anlat"],["İş görüşmesi","💼","Mülakat provası"],["Tamirhanede","🔧","Araba sorununu anlat"],["Kiralık ev","🏠","Ev sahibiyle konuş"],["Alışverişte","🛍️","Fiyat sor, pazarlık yap"],["Kendini tanıt","🙋","İlk tanışma sohbeti"]];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const mkChat=(sc,voice)=>({sc,m:[],busy:false,err:"",voice,buf:"",talk:false,tm:0});
+const mkChat=(sc,voice)=>({sc,m:[],busy:false,err:"",voice,buf:"",talk:false,tm:0,autoRead:true});
 let chat=mkChat("",false),smp=null,dic=null;try{sessionStorage.removeItem("lingua-gemini-key")}catch(e){}
+function unlockChatAudio(){try{speechSynthesis.resume();const u=linguaVoice(" ",1);u.volume=0;speechSynthesis.speak(u)}catch(e){}}
 function say(t,cb){let d=false;const f=()=>{if(!d){d=true;cb&&cb()}};try{speechSynthesis.cancel();const u=linguaVoice(t,.9);u.onend=f;u.onerror=f;speechSynthesis.speak(u)}catch(e){f()}setTimeout(f,Math.min(20000,1500+t.length*110))}
 function stories(){
   return`<h3>AI Sohbet</h3><p class="info"><span>Yapay zekâ ile ${LN[S.tl]} konuş. Hatalarını gösterir, doğrusunu yazar ve nedenini açıklar.</span></p>
@@ -421,7 +422,7 @@ function stories(){
   +`<button class="row lock" data-v="hikaye:Günün hikayesi:✨"><span class="ib" style="--h:205">✨</span><span class="tx"><b>Günün hikayesi</b><small>Yakında</small></span><span>🔒</span></button>`;
 }
 function chatView(){
-  return`<button class="back" data-b="1">‹ Geri</button><div class="cth"><h3>${esc(chat.sc)} · ${S.clv}</h3><div style="display:flex;gap:8px"><button class="ic" data-vmode="1" aria-label="${chat.voice?"Yazılı moda geç":"Sesli moda geç"}">${chat.voice?"⌨️":"🎙️"}</button><button class="ic" data-auto="1" aria-label="Sesli okuma">${S.auto?"🔊":"🔇"}</button></div></div><div id="msgs" class="msgs${chat.voice?" v":""}"></div>`+
+  return`<button class="back" data-b="1">‹ Geri</button><div class="cth"><h3>${esc(chat.sc)} · ${S.clv}</h3><div style="display:flex;gap:8px"><button class="ic" data-vmode="1" aria-label="${chat.voice?"Yazılı moda geç":"Sesli moda geç"}">${chat.voice?"⌨️":"🎙️"}</button><button class="ic" data-auto="1" aria-label="Sesli okuma">${chat.autoRead?"🔊":"🔇"}</button></div></div><div id="msgs" class="msgs${chat.voice?" v":""}"></div>`+
   (chat.voice?`<div class="vp"><div id="vs" class="vs"></div><button class="vbtn" id="vb" data-vm="1" aria-label="Mikrofon">🎙️</button></div>`
   :`<div class="cin"><input id="ci" placeholder="Yaz..." autocomplete="off" autocapitalize="off" aria-label="Mesaj"><button class="ic" id="mic" data-mic="1" aria-label="Konuş" ${dic?"":"hidden"}>🎤</button><button class="ic send" data-send="1" aria-label="Gönder">➤</button></div>`);
 }
@@ -465,13 +466,12 @@ async function ask(){
       const last=chat.m[chat.m.length-1];
       if(last&&last.r==="u"){const er=(Array.isArray(r.errors)?r.errors:[]).map(e=>({wrong:String(e.wrong||""),right:String(e.right||""),why:String(e.why||"")}));const rt=String(r.right||"");last.fb={ok:r.ok!==false&&!er.length&&!rt,right:rt,errors:er}}
       const m={r:"a",it:String(r.reply||""),tr:String(r.tr||"")};chat.m.push(m);chat.busy=false;
-      if(chat.voice){chat.talk=true;paint();say(m.it,()=>setTimeout(()=>{chat.talk=false;setStatus()},700))}
-      else if(S.auto)speak(m.it);
+      paint();if(chat.autoRead){chat.talk=true;say(m.it,()=>{chat.talk=false;setStatus()})}
     }
   }catch(e){chat.err=e?.code==="rate_limited"?"Kullanım sınırına ulaşıldı.":String(e?.message||"Puter bağlantısı başarısız. Giriş iznini kontrol edin.")}
   chat.busy=false;paint();
 }
-function send(){const i=document.getElementById("ci"),t=i?i.value.trim():"";if(!t||chat.busy)return;i.value="";chat.m.push({r:"u",t});paint();ask()}
+function send(){const i=document.getElementById("ci"),t=i?i.value.trim():"";if(!t||chat.busy)return;unlockChatAudio();i.value="";chat.m.push({r:"u",t});paint();ask()}
 function vsend(){const t=(chat.buf||"").trim();chat.buf="";if(!t||chat.busy||chat.talk)return;chat.m.push({r:"u",t});paint();ask()}
 function progress(){
   return`<h3>Konular</h3><button class="row" data-v="ogr:Öğrendiklerim:✅"><span class="ib" style="--h:150">✅</span><span class="tx"><b>Öğrendiklerim</b><small>${Object.values(S.vk).filter(Boolean).length} kelime</small></span><span class="go">›</span></button><button class="row" data-v="fz:Fiil zamanları:🕐"><span class="ib" style="--h:200">🕐</span><span class="tx"><b>Fiil zamanları</b><small>Şimdiki, geçmiş, gelecek çekimleri</small></span><span class="go">›</span></button><button class="row" data-v="zor:Zor kelimeler:⛰️"><span class="ib" style="--h:25">⛰️</span><span class="tx"><b>Zor kelimeler</b><small>${Object.values(S.hard).filter(x=>x>0).length} kelime</small></span><span class="go">›</span></button>`+TOP.map((t,i)=>{const n=Object.values(TW[t[0]]).flat(),k=n.filter(v=>S.vk[t[0]+"|"+v[0]]).length;
@@ -488,7 +488,7 @@ function sub(){
   if(id==="kart")return card();
   if(id==="ogr")return learned();
   if(id==="chat")return chatView();
-  if(id==="profil")return`<button class="back" data-b="1">‹ Geri</button><h3>Profil</h3><div class="card"><b>Ana dil</b><div class="opt">${Object.keys(LN).map(k=>`<button data-nl="${k}" aria-pressed="${k===S.nl}">${FL[k]} ${LN[k]}</button>`).join("")}</div><b>Öğrenilecek dil</b><div class="opt">${Object.keys(LN).map(k=>`<button data-tl="${k}" aria-pressed="${k===S.tl}">${FL[k]} ${LN[k]}</button>`).join("")}</div><p class="info"><span>${pairCount()} kelime bu dil çifti için hazır. Yapay zekâ sohbeti her dil çiftinde çalışır.</span></p><b>Tema</b><div class="opt" id="th"><button data-th="auto">Otomatik</button><button data-th="light">Açık</button><button data-th="dark">Koyu</button></div><b>Günlük pratik hedefi</b><div class="opt">${[5,10,15,20].map(g=>`<button data-g="${g}" aria-pressed="${g==S.goal}">${g} dk</button>`).join("")}</div><b>Uygulama sürümü: 1.0.12</b><div class="opt"><button id="upd">Güncellemeyi kontrol et</button></div></div>`;
+  if(id==="profil")return`<button class="back" data-b="1">‹ Geri</button><h3>Profil</h3><div class="card"><b>Ana dil</b><div class="opt">${Object.keys(LN).map(k=>`<button data-nl="${k}" aria-pressed="${k===S.nl}">${FL[k]} ${LN[k]}</button>`).join("")}</div><b>Öğrenilecek dil</b><div class="opt">${Object.keys(LN).map(k=>`<button data-tl="${k}" aria-pressed="${k===S.tl}">${FL[k]} ${LN[k]}</button>`).join("")}</div><p class="info"><span>${pairCount()} kelime bu dil çifti için hazır. Yapay zekâ sohbeti her dil çiftinde çalışır.</span></p><b>Tema</b><div class="opt" id="th"><button data-th="auto">Otomatik</button><button data-th="light">Açık</button><button data-th="dark">Koyu</button></div><b>Günlük pratik hedefi</b><div class="opt">${[5,10,15,20].map(g=>`<button data-g="${g}" aria-pressed="${g==S.goal}">${g} dk</button>`).join("")}</div><b>Uygulama sürümü: 1.0.14</b><div class="opt"><button id="upd">Güncellemeyi kontrol et</button></div></div>`;
   const msg=id==="gun"?"Bu gün için kayıtlı kelime yok.":id==="hikaye"?"Önce günlük görevleri tamamla.":"Kelimeler eklendiğinde burası çalışacak.";
   return`<button class="back" data-b="1">‹ Geri</button><div class="empty"><span class="ib" style="--h:210">${ic}</span><h3>${t}</h3><p>Henüz kelime eklenmedi. ${msg}</p></div>`;
 }
@@ -520,11 +520,11 @@ document.addEventListener("click",e=>{
   else if(d.ses){openSes("*",d.ses==="yeni"?"new":d.ses==="zor"?"hard":"rev",true);return}
   else if(d.sess){S.cnt=Math.min(S.cnt,20);openSes(d.sess,"new",false);return}
   else if(d.clv){S.clv=d.clv;save()}
-  else if(d.sc){chat=mkChat(d.sc,false);view="chat:"+d.sc+":💬";scrollTo(0,0);render();ask();return}
-  else if(d.voice){chat=mkChat(d.voice,true);view="chat:"+d.voice+":🎙️";scrollTo(0,0);render();ask();return}
+  else if(d.sc){unlockChatAudio();chat=mkChat(d.sc,false);view="chat:"+d.sc+":💬";scrollTo(0,0);render();ask();return}
+  else if(d.voice){unlockChatAudio();chat=mkChat(d.voice,true);view="chat:"+d.voice+":🎙️";scrollTo(0,0);render();ask();return}
   else if(d.vmode){if(!chat.voice&&!dic){chat.err="Bu tarayıcıda sesli giriş desteklenmiyor.";paint();return}chat.voice=!chat.voice;if(!chat.voice&&dic&&dic.active())dic.stop();try{speechSynthesis.cancel()}catch(x){}chat.talk=false;render();paint();return}
   else if(d.vm){if(!dic)return;if(dic.active()){dic.stop()}else{try{speechSynthesis.cancel()}catch(x){}chat.talk=false;dic.start({language:S.tl}).catch(()=>{})}return}
-  else if(d.auto){S.auto=!S.auto;save();t.textContent=S.auto?"🔊":"🔇";return}
+  else if(d.auto){chat.autoRead=!chat.autoRead;t.textContent=chat.autoRead?"🔊":"🔇";if(chat.autoRead){unlockChatAudio();const last=chat.m.filter(m=>m.r==="a").at(-1);if(last)say(last.it)}else{speechSynthesis.cancel();chat.talk=false;setStatus()}return}
   else if(d.send){send();return}
   else if(d.tr!==undefined){chat.m[+d.tr].show=!chat.m[+d.tr].show;paint();return}
   else if(d.mic){if(dic.active())dic.stop();else dic.start({language:S.tl}).catch(()=>{});return}
@@ -746,6 +746,6 @@ document.addEventListener("keydown",e=>{if(!view||!view.startsWith("kart"))retur
 buildView();
 render();
 </script>
-<script src="update.js?v=13"></script>
+<script src="update.js?v=14"></script>
 </body>
 </html>
