@@ -108,7 +108,7 @@ nav button[aria-current="page"]{color:var(--pri)}nav button[aria-current="page"]
 .amb{align-self:center;background:rgba(255,255,255,.12);border-radius:30px;padding:14px 26px;text-align:center;margin-bottom:16px}.amb small{display:block;opacity:.7}.ctl2{display:flex;gap:16px;justify-content:center;margin:16px 0}.ic.mic{background:#d64550;color:#fff;border:0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
-<meta name="app-version" content="1.0.7">
+<meta name="app-version" content="1.0.8">
 </head>
 <body>
 <main id="app"></main>
@@ -442,26 +442,26 @@ function paint(){
   +(chat.busy?`<div class="ba"><div class="bs">Yazıyor...</div></div>`:"")+(chat.err?`<p class="errm">${esc(chat.err)}</p>`:"");
   setStatus();window.scrollTo(0,document.body.scrollHeight);
 }
-const INS=()=>{const T=LN[S.tl],N=LN[S.nl];return`Sen sıcakkanlı bir ${T} konuşma partnerisin. Kullanıcının ana dili ${N}, öğrendiği dil ${T}, seviyesi ${S.clv} (CEFR). Senaryo: ${chat.sc}. Kurallar: Sadece ${T} dilinde, seviyeye uygun basit cümlelerle en fazla 2 kısa cümle yaz ve her seferinde sohbeti sürdüren kısa bir soru sor. Kullanıcının SON mesajını dikkatle kontrol et (dilbilgisi, kelime, ek ve çekim, yazım). Kullanıcı ${N} yazarsa niyet ettiği cümlenin doğru ${T} hâlini right alanına yaz. Çeviri ve açıklamalar ${N} dilinde olsun. Sadece şu JSON nesnesini döndür, başka hiçbir şey yazma: {"reply":"${T} cevap","tr":"${N} çeviri","ok":true veya false,"right":"son mesajın tamamen doğru ${T} hâli, hata yoksa boş","errors":[{"wrong":"hatalı kısım","right":"doğrusu","why":"${N} kısa açıklama"}]}. İlk mesajda kullanıcı yazmadığı için ok true, errors boş olsun.`};
+const INS=()=>{const T=LN[S.tl],N=LN[S.nl];return`Sen sıcakkanlı bir ${T} konuşma partnerisin. Kullanıcının ana dili ${N}, öğrendiği dil ${T}, seviyesi ${S.clv} (CEFR). Senaryo: ${chat.sc}. Kurallar: Normal sohbette ${T} dilinde seviyeye uygun kısa cümleler yaz. Kullanıcı dil bilgisi, fiil, test veya başka bir öğrenme sorusu sorarsa doğrudan yanıtla ve gerektiği kadar ayrıntı ver. Kullanıcının SON mesajını dikkatle kontrol et (dilbilgisi, kelime, ek ve çekim, yazım). Kullanıcı ${N} yazarsa niyet ettiği cümlenin doğru ${T} hâlini right alanına yaz. Çeviri ve açıklamalar ${N} dilinde olsun. Sadece şu JSON nesnesini döndür, başka hiçbir şey yazma: {"reply":"${T} cevap","tr":"${N} çeviri","ok":true veya false,"right":"son mesajın tamamen doğru ${T} hâli, hata yoksa boş","errors":[{"wrong":"hatalı kısım","right":"doğrusu","why":"${N} kısa açıklama"}]}. İlk mesajda kullanıcı yazmadığı için ok true, errors boş olsun.`};
 function hist(){
   const a=[{role:"user",content:INS()+"\n\nSohbeti başlat: kendini kısaca tanıt ve ilk soruyu sor."}];
   chat.m.forEach(m=>a.push(m.r==="u"?{role:"user",content:m.t}:{role:"assistant",content:JSON.stringify({reply:m.it,tr:m.tr,ok:true,right:"",errors:[]})}));
   return a;
 }
+async function linguaAI(messages){let key=sessionStorage.getItem("lingua-gemini-key");if(!key){key=prompt("Gemini API anahtarınızı girin (Google AI Studio). Anahtar yalnızca bu oturumda saklanır.");if(!key)throw Error("key_missing");key=key.trim();sessionStorage.setItem("lingua-gemini-key",key)}const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({contents:messages.map(m=>({role:m.role==="assistant"?"model":"user",parts:[{text:m.content}]})),generationConfig:{responseMimeType:"application/json"}})});if(!res.ok){if(res.status===400||res.status===401||res.status===403)sessionStorage.removeItem("lingua-gemini-key");throw Error("Gemini HTTP "+res.status)}const data=await res.json();return JSON.parse(data.candidates[0].content.parts.map(p=>p.text||"").join(""));}
 async function ask(){
   chat.busy=true;chat.err="";paint();
   try{
     if(!smp&&window.claude)smp=await claude.use("sample");
-    if(!smp)chat.err="Yapay zekâ bu görünümde kullanılamıyor. Sayfayı Claude içinde aç.";
-    else{
-      const r=await smp.json(hist(),{cache:false,modelTier:"quick"});
+    {
+      const r=smp?await smp.json(hist(),{cache:false,modelTier:"quick"}):await linguaAI(hist());
       const last=chat.m[chat.m.length-1];
       if(last&&last.r==="u"){const er=(Array.isArray(r.errors)?r.errors:[]).map(e=>({wrong:String(e.wrong||""),right:String(e.right||""),why:String(e.why||"")}));const rt=String(r.right||"");last.fb={ok:r.ok!==false&&!er.length&&!rt,right:rt,errors:er}}
       const m={r:"a",it:String(r.reply||""),tr:String(r.tr||"")};chat.m.push(m);chat.busy=false;
       if(chat.voice){chat.talk=true;paint();say(m.it,()=>setTimeout(()=>{chat.talk=false;setStatus()},700))}
       else if(S.auto)speak(m.it);
     }
-  }catch(e){chat.err=e&&e.code==="rate_limited"?"Çok hızlı gittin, biraz bekle.":e&&e.code==="not_granted"?"Yapay zekâ izni verilmedi.":"Bir sorun oldu, tekrar dene."}
+  }catch(e){chat.err=e&&e.code==="rate_limited"?"Çok hızlı gittin, biraz bekle.":e&&e.code==="not_granted"?"Yapay zekâ izni verilmedi.":e.message==="key_missing"?"Ücretsiz Gemini API anahtarı gerekli. aistudio.google.com/apikey adresinden alabilirsin.":e.message?.startsWith("Gemini HTTP")?"Gemini bağlantısı başarısız: "+e.message+" (anahtar, kota veya model erişimini kontrol et).":"Bir sorun oldu, tekrar dene."}
   chat.busy=false;paint();
 }
 function send(){const i=document.getElementById("ci"),t=i?i.value.trim():"";if(!t||chat.busy)return;i.value="";chat.m.push({r:"u",t});paint();ask()}
@@ -481,7 +481,7 @@ function sub(){
   if(id==="kart")return card();
   if(id==="ogr")return learned();
   if(id==="chat")return chatView();
-  if(id==="profil")return`<button class="back" data-b="1">‹ Geri</button><h3>Profil</h3><div class="card"><b>Ana dil</b><div class="opt">${Object.keys(LN).map(k=>`<button data-nl="${k}" aria-pressed="${k===S.nl}">${FL[k]} ${LN[k]}</button>`).join("")}</div><b>Öğrenilecek dil</b><div class="opt">${Object.keys(LN).map(k=>`<button data-tl="${k}" aria-pressed="${k===S.tl}">${FL[k]} ${LN[k]}</button>`).join("")}</div><p class="info"><span>${pairCount()} kelime bu dil çifti için hazır. Yapay zekâ sohbeti her dil çiftinde çalışır.</span></p><b>Tema</b><div class="opt" id="th"><button data-th="auto">Otomatik</button><button data-th="light">Açık</button><button data-th="dark">Koyu</button></div><b>Günlük pratik hedefi</b><div class="opt">${[5,10,15,20].map(g=>`<button data-g="${g}" aria-pressed="${g==S.goal}">${g} dk</button>`).join("")}</div><b>Uygulama sürümü: 1.0.7</b><div class="opt"><button id="upd">Güncellemeyi kontrol et</button></div></div>`;
+  if(id==="profil")return`<button class="back" data-b="1">‹ Geri</button><h3>Profil</h3><div class="card"><b>Ana dil</b><div class="opt">${Object.keys(LN).map(k=>`<button data-nl="${k}" aria-pressed="${k===S.nl}">${FL[k]} ${LN[k]}</button>`).join("")}</div><b>Öğrenilecek dil</b><div class="opt">${Object.keys(LN).map(k=>`<button data-tl="${k}" aria-pressed="${k===S.tl}">${FL[k]} ${LN[k]}</button>`).join("")}</div><p class="info"><span>${pairCount()} kelime bu dil çifti için hazır. Yapay zekâ sohbeti her dil çiftinde çalışır.</span></p><b>Tema</b><div class="opt" id="th"><button data-th="auto">Otomatik</button><button data-th="light">Açık</button><button data-th="dark">Koyu</button></div><b>Günlük pratik hedefi</b><div class="opt">${[5,10,15,20].map(g=>`<button data-g="${g}" aria-pressed="${g==S.goal}">${g} dk</button>`).join("")}</div><b>Uygulama sürümü: 1.0.8</b><div class="opt"><button id="upd">Güncellemeyi kontrol et</button></div></div>`;
   const msg=id==="gun"?"Bu gün için kayıtlı kelime yok.":id==="hikaye"?"Önce günlük görevleri tamamla.":"Kelimeler eklendiğinde burası çalışacak.";
   return`<button class="back" data-b="1">‹ Geri</button><div class="empty"><span class="ib" style="--h:210">${ic}</span><h3>${t}</h3><p>Henüz kelime eklenmedi. ${msg}</p></div>`;
 }
@@ -731,6 +731,6 @@ document.addEventListener("keydown",e=>{if(!view||!view.startsWith("kart"))retur
 buildView();
 render();
 </script>
-<script src="update.js?v=1.0.7"></script>
+<script src="update.js?v=1.0.8"></script>
 </body>
 </html>
