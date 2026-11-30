@@ -108,7 +108,7 @@ nav button[aria-current="page"]{color:var(--pri)}nav button[aria-current="page"]
 .amb{align-self:center;background:rgba(255,255,255,.12);border-radius:30px;padding:14px 26px;text-align:center;margin-bottom:16px}.amb small{display:block;opacity:.7}.ctl2{display:flex;gap:16px;justify-content:center;margin:16px 0}.ic.mic{background:#d64550;color:#fff;border:0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
-<meta name="app-version" content="1.0.4">
+<meta name="app-version" content="1.0.5">
 </head>
 <body>
 <main id="app"></main>
@@ -481,7 +481,7 @@ function sub(){
   if(id==="kart")return card();
   if(id==="ogr")return learned();
   if(id==="chat")return chatView();
-  if(id==="profil")return`<button class="back" data-b="1">‹ Geri</button><h3>Profil</h3><div class="card"><b>Ana dil</b><div class="opt">${Object.keys(LN).map(k=>`<button data-nl="${k}" aria-pressed="${k===S.nl}">${FL[k]} ${LN[k]}</button>`).join("")}</div><b>Öğrenilecek dil</b><div class="opt">${Object.keys(LN).map(k=>`<button data-tl="${k}" aria-pressed="${k===S.tl}">${FL[k]} ${LN[k]}</button>`).join("")}</div><p class="info"><span>${pairCount()} kelime bu dil çifti için hazır. Yapay zekâ sohbeti her dil çiftinde çalışır.</span></p><b>Tema</b><div class="opt" id="th"><button data-th="auto">Otomatik</button><button data-th="light">Açık</button><button data-th="dark">Koyu</button></div><b>Günlük pratik hedefi</b><div class="opt">${[5,10,15,20].map(g=>`<button data-g="${g}" aria-pressed="${g==S.goal}">${g} dk</button>`).join("")}</div><b>Uygulama sürümü: 1.0.4</b><div class="opt"><button id="upd">Güncellemeyi kontrol et</button></div></div>`;
+  if(id==="profil")return`<button class="back" data-b="1">‹ Geri</button><h3>Profil</h3><div class="card"><b>Ana dil</b><div class="opt">${Object.keys(LN).map(k=>`<button data-nl="${k}" aria-pressed="${k===S.nl}">${FL[k]} ${LN[k]}</button>`).join("")}</div><b>Öğrenilecek dil</b><div class="opt">${Object.keys(LN).map(k=>`<button data-tl="${k}" aria-pressed="${k===S.tl}">${FL[k]} ${LN[k]}</button>`).join("")}</div><p class="info"><span>${pairCount()} kelime bu dil çifti için hazır. Yapay zekâ sohbeti her dil çiftinde çalışır.</span></p><b>Tema</b><div class="opt" id="th"><button data-th="auto">Otomatik</button><button data-th="light">Açık</button><button data-th="dark">Koyu</button></div><b>Günlük pratik hedefi</b><div class="opt">${[5,10,15,20].map(g=>`<button data-g="${g}" aria-pressed="${g==S.goal}">${g} dk</button>`).join("")}</div><b>Uygulama sürümü: 1.0.5</b><div class="opt"><button id="upd">Güncellemeyi kontrol et</button></div></div>`;
   const msg=id==="gun"?"Bu gün için kayıtlı kelime yok.":id==="hikaye"?"Önce günlük görevleri tamamla.":"Kelimeler eklendiğinde burası çalışacak.";
   return`<button class="back" data-b="1">‹ Geri</button><div class="empty"><span class="ib" style="--h:210">${ic}</span><h3>${t}</h3><p>Henüz kelime eklenmedi. ${msg}</p></div>`;
 }
@@ -664,7 +664,7 @@ function trConj(gloss){
   const pres=[pb+"um",pb+"sun",pb,pb+"uz",pb+"sunuz",pb+"lar"];
   const v=hv(st),d=VCL.includes(st.slice(-1))?"t":"d",dv=d+h4(v);
   const pas=[st+dv+"m",st+dv+"n",st+dv,st+dv+"k",st+dv+"n"+h4(v)+"z",st+dv+"l"+h2(v)+"r"];
-  const a=h2(hv(soft))==="a"?"acak":"ecek",fs=soft+(ve?"y":"")+a,e1=a==="acak"?"ı":"i";
+  const futureStem=st==="de"?"di":st==="ye"?"yi":soft;const a=h2(hv(st))==="a"?"acak":"ecek",fs=futureStem+(/[aeıioöuü]$/.test(futureStem)?"y":"")+a,e1=a==="acak"?"ı":"i";
   const fut=[fs.slice(0,-1)+"ğ"+e1+"m",fs+"s"+e1+"n",fs,fs.slice(0,-1)+"ğ"+e1+"z",fs+"s"+e1+"n"+e1+"z",fs+"l"+h2(hv(soft))+"r"];
   const mk=a=>a.map((x,i)=>`${TRP[i]} ${pre}${x}`);
   return{pres:mk(pres),pas:mk(pas),fut:mk(fut)};
@@ -704,13 +704,13 @@ function enc(gloss,id){
 }
 function fzDetail(v){
   const E=Object.values(VL).flat().find(x=>x[0]===v)||[v,"",v],id=E[2]||v,tl=S.tl,nl=S.nl;
-  const trg=tl==="tr"?E[0]:nl==="tr"?E[1]:null;
+  const trg=tl==="tr"?E[0]:nl==="tr"?(E[1]||gf([id],"tr",0)):null;
   const kuw=tl==="ku"?E[0]:nl==="ku"?E[1]:null,enw=tl==="en"?E[0]:nl==="en"?E[1]:null,eng={it:()=>conj(id),tr:()=>trg?trc(trg,id):null,ku:()=>kuw?kuc(kuw,id):null,en:()=>enw?enc(enw,id):null};
   const tg=eng[tl]&&eng[tl](),nt=eng[nl]&&eng[nl]();
-  const bk=`<button class="back" data-b="1">‹ Fiiller</button><h3>${esc(v)}</h3>`;
+  const bk=`<button class="back" data-b="1">‹ Fiiller</button><h3>${esc(v)} – ${esc(E[1])}</h3>`;
   if(!tg)return bk+`<p class="info"><span>${esc(E[1])}</span></p><div class="empty"><p>${LN[tl]} için için bu fiilin çekim tablosu henüz yok. Şimdilik İtalyanca, Türkçe, İngilizce ve bazı fiillerde Kürtçe çekimleri var.</p></div>`;
   const T=[["pres","Presente","Şimdiki zaman"],["pas","Passato prossimo","Geçmiş zaman"],["fut","Futuro semplice","Gelecek zaman"]];
-  return bk+`<p class="info"><span>${esc(E[1])}${tg.irr!==undefined?(tg.irr?" · Düzensiz fiil":" · Kurallı fiil"):""}</span></p>`+T.map(t=>`<div class="card cj"><b>${t[1]}</b> <small>${t[2]}</small>${tg[t[0]].map((x,i)=>x?`<div class="cl"><span>${esc(x)}${nt&&nt[t[0]][i]?`<small class="ts">${esc(nt[t[0]][i])}</small>`:""}</span><button class="ic mini" data-sp="${esc(x)}" aria-label="Dinle">🔊</button></div>`:"").join("")}</div>`).join("")+`<p class="info"><span>Çekimler kurallara göre otomatik üretildi, nadir istisnalar olabilir.</span></p>`;
+  return bk+`<p class="info"><span>${esc(E[1])}${tg.irr!==undefined?(tg.irr?" · Düzensiz fiil":" · Kurallı fiil"):""}</span></p>`+T.map(t=>`<div class="card cj"><b>${t[1]}</b> <small>${t[2]}</small>${tg[t[0]].map((x,i)=>x?`<div class="cl"><span>${esc(tl==="it"&&!/^(io|tu|lui|lei|noi|voi|loro)\s/i.test(x)?PR[i]+" "+x:x)}<small class="ts">${nt&&nt[t[0]]&&nt[t[0]][i]?esc(nt[t[0]][i]):"Çekimli çeviri henüz mevcut değil"}</small></span><button class="ic mini" data-sp="${esc(x)}" aria-label="Dinle">🔊</button></div>`:"").join("")}</div>`).join("")+`<p class="info"><span>Çekimler kurallara göre otomatik üretildi, nadir istisnalar olabilir.</span></p>`;
 }
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="ci")send()});
 try{if(window.claude)claude.use("dictation").then(d=>{if(!d)return;dic=d;
@@ -726,6 +726,6 @@ document.addEventListener("keydown",e=>{if(!view||!view.startsWith("kart"))retur
 buildView();
 render();
 </script>
-<script src="update.js?v=1.0.4"></script>
+<script src="update.js?v=1.0.5"></script>
 </body>
 </html>
