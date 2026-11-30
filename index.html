@@ -108,7 +108,7 @@ nav button[aria-current="page"]{color:var(--pri)}nav button[aria-current="page"]
 .amb{align-self:center;background:rgba(255,255,255,.12);border-radius:30px;padding:14px 26px;text-align:center;margin-bottom:16px}.amb small{display:block;opacity:.7}.ctl2{display:flex;gap:16px;justify-content:center;margin:16px 0}.ic.mic{background:#d64550;color:#fff;border:0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
-<meta name="app-version" content="1.0.3">
+<meta name="app-version" content="1.0.4">
 </head>
 <body>
 <main id="app"></main>
@@ -144,7 +144,8 @@ V.B2+=";abrogare|yürürlükten kaldırmak;accantonare|kenara koymak;accertarsi|
 let VL={};for(const k in V)VL[k]=V[k].split(";").map(x=>x.split("|"));
 const allV=()=>Object.values(VL).flat();
 let vl="A1";
-function speak(t){try{const u=new SpeechSynthesisUtterance(t);u.lang=LC[S.tl]||"it-IT";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function linguaVoice(t,rate){const u=new SpeechSynthesisUtterance(t);const lang=LC[S.tl]||"it-IT";u.lang=lang;const voices=speechSynthesis.getVoices();const candidates=voices.filter(v=>v.lang.replace("_","-").toLowerCase().split("-")[0]===lang.toLowerCase().split("-")[0]);const score=v=>(v.lang.toLowerCase()===lang.toLowerCase()?30:0)+(/premium|enhanced|neural|natural|siri|microsoft.*online/i.test(v.name)?100:0)+(/alice|federica|luca|elsa|isabella|diego/i.test(v.name)?15:0)+(!v.localService?5:0);candidates.sort((a,b)=>score(b)-score(a));if(candidates.length)u.voice=candidates[0];u.rate=Math.max(.55,Math.min(.85,rate*.9));u.pitch=1;u.volume=1;return u;}try{speechSynthesis.getVoices();speechSynthesis.addEventListener("voiceschanged",()=>speechSynthesis.getVoices());}catch(e){}
+function speak(t){try{const u=linguaVoice(t,.85);speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 const X={
 "Sıfatlar":"A1:grande|büyük;piccolo|küçük;bello|güzel;nuovo|yeni#A2:stanco|yorgun;felice|mutlu;pulito|temiz;difficile|zor#B1:affidabile|güvenilir;generoso|cömert;prudente|ihtiyatlı;pigro|tembel#B2:ambizioso|hırslı;ostinato|inatçı;scrupoloso|titiz;vago|belirsiz",
 "İnsanlar":"A1:uomo|erkek;donna|kadın;bambino|çocuk;amico|arkadaş#A2:vicino|komşu;ragazzo|genç;signora|bayan;straniero|yabancı#B1:coetaneo|yaşıt;conoscente|tanıdık;collega|iş arkadaşı;parente|akraba#B2:coniuge|eş;antenato|ata;sconosciuto|tanımadık kişi;connazionale|hemşehri",
@@ -410,7 +411,7 @@ const SC=[["Serbest sohbet","💬","Aklına gelen her şeyi konuş"],["Kafede si
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const mkChat=(sc,voice)=>({sc,m:[],busy:false,err:"",voice,buf:"",talk:false,tm:0});
 let chat=mkChat("",false),smp=null,dic=null;
-function say(t,cb){let d=false;const f=()=>{if(!d){d=true;cb&&cb()}};try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=LC[S.tl]||"it-IT";u.rate=.9;u.onend=f;u.onerror=f;speechSynthesis.speak(u)}catch(e){f()}setTimeout(f,Math.min(20000,1500+t.length*110))}
+function say(t,cb){let d=false;const f=()=>{if(!d){d=true;cb&&cb()}};try{speechSynthesis.cancel();const u=linguaVoice(t,.9);u.onend=f;u.onerror=f;speechSynthesis.speak(u)}catch(e){f()}setTimeout(f,Math.min(20000,1500+t.length*110))}
 function stories(){
   return`<h3>AI Sohbet</h3><p class="info"><span>Yapay zekâ ile ${LN[S.tl]} konuş. Hatalarını gösterir, doğrusunu yazar ve nedenini açıklar.</span></p>
   <button class="t3 b" data-voice="Serbest sohbet"><span class="ico">🎙️</span>Canlı sesli sohbet</button>
@@ -480,7 +481,7 @@ function sub(){
   if(id==="kart")return card();
   if(id==="ogr")return learned();
   if(id==="chat")return chatView();
-  if(id==="profil")return`<button class="back" data-b="1">‹ Geri</button><h3>Profil</h3><div class="card"><b>Ana dil</b><div class="opt">${Object.keys(LN).map(k=>`<button data-nl="${k}" aria-pressed="${k===S.nl}">${FL[k]} ${LN[k]}</button>`).join("")}</div><b>Öğrenilecek dil</b><div class="opt">${Object.keys(LN).map(k=>`<button data-tl="${k}" aria-pressed="${k===S.tl}">${FL[k]} ${LN[k]}</button>`).join("")}</div><p class="info"><span>${pairCount()} kelime bu dil çifti için hazır. Yapay zekâ sohbeti her dil çiftinde çalışır.</span></p><b>Tema</b><div class="opt" id="th"><button data-th="auto">Otomatik</button><button data-th="light">Açık</button><button data-th="dark">Koyu</button></div><b>Günlük pratik hedefi</b><div class="opt">${[5,10,15,20].map(g=>`<button data-g="${g}" aria-pressed="${g==S.goal}">${g} dk</button>`).join("")}</div><b>Uygulama sürümü: 1.0.3</b><div class="opt"><button id="upd">Güncellemeyi kontrol et</button></div></div>`;
+  if(id==="profil")return`<button class="back" data-b="1">‹ Geri</button><h3>Profil</h3><div class="card"><b>Ana dil</b><div class="opt">${Object.keys(LN).map(k=>`<button data-nl="${k}" aria-pressed="${k===S.nl}">${FL[k]} ${LN[k]}</button>`).join("")}</div><b>Öğrenilecek dil</b><div class="opt">${Object.keys(LN).map(k=>`<button data-tl="${k}" aria-pressed="${k===S.tl}">${FL[k]} ${LN[k]}</button>`).join("")}</div><p class="info"><span>${pairCount()} kelime bu dil çifti için hazır. Yapay zekâ sohbeti her dil çiftinde çalışır.</span></p><b>Tema</b><div class="opt" id="th"><button data-th="auto">Otomatik</button><button data-th="light">Açık</button><button data-th="dark">Koyu</button></div><b>Günlük pratik hedefi</b><div class="opt">${[5,10,15,20].map(g=>`<button data-g="${g}" aria-pressed="${g==S.goal}">${g} dk</button>`).join("")}</div><b>Uygulama sürümü: 1.0.4</b><div class="opt"><button id="upd">Güncellemeyi kontrol et</button></div></div>`;
   const msg=id==="gun"?"Bu gün için kayıtlı kelime yok.":id==="hikaye"?"Önce günlük görevleri tamamla.":"Kelimeler eklendiğinde burası çalışacak.";
   return`<button class="back" data-b="1">‹ Geri</button><div class="empty"><span class="ib" style="--h:210">${ic}</span><h3>${t}</h3><p>Henüz kelime eklenmedi. ${msg}</p></div>`;
 }
@@ -534,7 +535,7 @@ const wordsOf=t=>(t==="*"?Object.keys(TW):[t]).flatMap(c=>["A1","A2","B1","B2"].
 const uniq=(a,k)=>{const q=new Set();return a.filter(x=>!q.has(x[k])&&q.add(x[k]))};
 const sesEl=()=>{let e=document.getElementById("ses");if(!e){e=document.createElement("div");e.id="ses";document.body.appendChild(e)}return e};
 function closeSes(){if(SS){clearTimeout(SS.tm);clearTimeout(SS.tm2);if(SS.practice)save()}stopAmb();const e=document.getElementById("ses");if(e)e.remove();SS=null;try{speechSynthesis.cancel()}catch(x){}render()}
-function speakR(t,r){try{const u=new SpeechSynthesisUtterance(t);u.lang=LC[S.tl]||"it-IT";u.rate=r;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function speakR(t,r){try{const u=linguaVoice(t,r);speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 function openSes(t,mode,ask){SS={t,mode,n:Math.min(S.cnt,20),st:ask?"count":"go",pool:[],sel:[],pi:0,si:0,q:[],qi:0,typed:[],lock:false,flip:false};if(ask)paintSes();else beginSes()}
 function beginSes(){
   const s=SS;
@@ -725,6 +726,6 @@ document.addEventListener("keydown",e=>{if(!view||!view.startsWith("kart"))retur
 buildView();
 render();
 </script>
-<script src="update.js?v=1.0.3"></script>
+<script src="update.js?v=1.0.4"></script>
 </body>
 </html>
