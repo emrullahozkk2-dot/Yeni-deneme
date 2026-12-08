@@ -108,7 +108,7 @@ nav button[aria-current="page"]{color:var(--pri)}nav button[aria-current="page"]
 .amb{align-self:center;background:rgba(255,255,255,.12);border-radius:30px;padding:14px 26px;text-align:center;margin-bottom:16px}.amb small{display:block;opacity:.7}.ctl2{display:flex;gap:16px;justify-content:center;margin:16px 0}.ic.mic{background:#d64550;color:#fff;border:0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
-<meta name="app-version" content="1.1.2">
+<meta name="app-version" content="1.1.3">
 <script src="https://js.puter.com/v2/"></script><style>.accounttop{display:flex;align-items:center;gap:4px}.accounttop .pill{padding:6px 8px}.accounttop [data-trial]{font-size:10px;text-align:right;white-space:pre-line;font-weight:700}.accounttop [data-trial] b{color:var(--ok)}#memberDialog{position:fixed;inset:0;z-index:99999;background:#0009;display:grid;place-items:center;padding:16px}#memberDialog[hidden]{display:none}#memberDialog section{background:var(--sf);color:var(--ink);padding:22px;border-radius:20px;width:min(100%,360px)}#memberDialog input,#memberDialog button{width:100%;margin:5px 0;padding:12px;border:1px solid var(--ln);border-radius:10px;background:var(--sf);color:var(--ink)}#memberDialog button[type=submit]{background:var(--pri);color:var(--bg)}.bar .pill select{max-width:95px}</style></head>
 <body>
 <main id="app"></main>
@@ -557,10 +557,28 @@ function personalExamples(w){
  if(n)return [["Dov’è "+n+"?","Bu varlığın nerede olduğunu sor."],["Parliamo di "+n.replace(/^il /,"quel ").replace(/^la /,"quella ").replace(/^lo /,"quello ").replace(/^l[’']/,"quest’").replace(/^i /,"quei ").replace(/^gli /,"quegli ").replace(/^le /,"quelle ")+".","Bu konu hakkında konuşalım."]];
  return [];
 }
-function personalLesson(){
- const all=personalPool(),today=all.filter(w=>S.ld[w.k]===TD),old=all.filter(w=>S.ld[w.k]!==TD),pool=today.length?today:old.slice(0,15);
+
+function personalDays(){
+ const key=(S.tl||"it")+"|"+(S.nl||"tr");
+ S.personalArchive=S.personalArchive||{};
+ const days=S.personalArchive[key]||(S.personalArchive[key]={});
+ let changed=false;
+ for(const w of personalPool()){
+ const date=S.ld[w.k]||TD;
+ if(!days[date]){days[date]=[];changed=true}
+ if(!Object.values(days).some(a=>a.some(x=>x.k===w.k))){days[date].push(w);changed=true}
+ }
+ if(changed)save();
+ return days;
+}
+function personalArchiveView(){
+ const days=personalDays(),dates=Object.keys(days).filter(d=>days[d].length).sort();
+ return '<button class="back" data-b="1">‹ Geri</button><h3>Kişisel derslerim</h3><p>Her tarih ayrı bir ders. Yeni kelimeler yalnızca öğrenildiği güne eklenir.</p>'+ (dates.length?dates.map((d,i)=>{const a=days[d],v=a.filter(w=>w.c==="Fiiller").length;return '<button class="row" data-v="personalday:'+esc(d)+':📚"><span class="ib">📚</span><span class="tx"><b>Ders '+(i+1)+' · '+esc(d.split("-").reverse().join("."))+'</b><small>'+(a.length-v)+' kelime · '+v+' fiil'+(d===TD?' · Bugün':'')+'</small></span><span class="go">›</span></button>'}).reverse().join(""):'<div class="card">Henüz ders yok. Kelime öğrendiğinde otomatik oluşacak.</div>');
+}
+function personalLesson(date){
+ const pool=personalDays()[date]||[];
  const audio=x=>'<button class="ic mini" data-sp="'+esc(x)+'">🔊</button>';
- let h='<button class="back" data-b="1">‹ Geri</button><h3>Bugünkü kişisel ders · '+esc(S.clv)+'</h3><p>'+esc(TD)+' · '+today.length+' yeni · '+old.length+' önceki kelime</p>';
+ let h='<button class="back" data-v="morning:Dersler:📚">‹ Dersler</button><h3>Kişisel ders · '+esc(date)+'</h3><p>'+pool.length+' öğrenilmiş kelime ve fiil</p>';
  if(!pool.length)return h+'<div class="card">İlk ders için Öğren bölümünden kelime öğren.</div>';
  const explain=w=>{const n=S.tl==="it"?personalNouns[w.i]:null,ex=personalExamples(w),d=S.tl==="it"&&w.c==="Fiiller"?verbLessons[w.i]:null;
  return '<details class="card"><summary><b>'+esc(n||w.i)+'</b> — '+esc(w.t)+'</summary>'+audio(n||w.i)+'<p>'+esc(d?d[0]:w.c==="Fiiller"?"Özneye ve zamana göre çekim yap. Ayrıntılı fiil dersini aç.":n?"İsmi artikeliyle birlikte öğren. Belirli bir varlıktan söz ederken bu artikeli kullan.":w.c==="Sıfatlar"?"İsmi nitelemek için kullan; İtalyancada cinsiyet ve sayı uyumuna dikkat et.":"Anlamını öğren; günlük hayatta uygun bir bağlamda kullan. Artikel veya özel kullanım bilgisi henüz doğrulanmadı.")+'</p>'+ex.map(x=>'<p><b>'+esc(x[0])+'</b> '+audio(x[0])+'<br>'+esc(x[1]||"")+'</p>').join("")+(w.c==="Fiiller"?'<button class="row" data-v="fzv:'+esc(w.i)+':🕐">Çekimler ve ayrıntılı kullanım</button>':'')+'</details>'};
@@ -569,14 +587,13 @@ function personalLesson(){
  h+='<h3>3 · Cümle ve konuşma pratiği</h3>'+examples.map(({w,x})=>'<div class="card"><p><b>'+esc(x[0])+'</b> '+audio(x[0])+'</p><p>'+esc(x[1]||"")+'</p><p>Sesli tekrar et ve aynı kelimeyle kendi cümleni kur.</p></div>').join("");
  h+='<h3>4 · Cümle tamamlama sınavı</h3>'+examples.filter(({w,x})=>x[0].toLowerCase().includes(w.i.toLowerCase())).map(({w,x})=>{const a=x[0],i=a.toLowerCase().indexOf(w.i.toLowerCase());return '<div class="card"><p>'+esc(a.slice(0,i)+"_____ "+a.slice(i+w.i.length))+'</p><input placeholder="Eksik kelime" data-context-answer="'+esc(w.i)+'"><button class="row" data-context-check="1">Kontrol et</button><p aria-live="polite"></p></div>'}).join("");
  h+='<h3>5 · Ders sonu sınavı</h3><button class="row" data-personal="listen">🎧 Dinleme</button><button class="row" data-personal="write">✍️ Yazma</button><button class="row" data-personal="choice">📝 Çeviri testi</button>';
- if(today.length&&old.length)h+='<details class="card"><summary>6 · Önceki kelimeleri tekrar et ('+old.length+')</summary>'+old.map(explain).join("")+'</details>';
  return h;
 }
 document.addEventListener("click",e=>{const b=e.target.closest("[data-context-check]");if(!b)return;e.stopImmediatePropagation();const input=b.parentElement.querySelector("input"),ok=input.value.trim().toLowerCase()===input.dataset.contextAnswer.toLowerCase();b.nextElementSibling.textContent=ok?"✓ Doğru!":"Tekrar dene. Doğru cevap: "+input.dataset.contextAnswer;const w=personalPool().find(w=>w.i===input.dataset.contextAnswer);if(w){S.hard[w.k]=Math.max(0,(S.hard[w.k]||0)+(ok?-1:1));save()}},true);
 document.addEventListener("click",e=>{
  const b=e.target.closest("[data-personal]");if(!b)return;
  e.preventDefault();e.stopImmediatePropagation();
- const all=personalPool(),today=all.filter(w=>S.ld[w.k]===TD),pool=today.length?today:all.slice(0,15);if(!pool.length)return;
+ const date=(view||"").split(":")[1],pool=personalDays()[date]||[];if(!pool.length)return;
  const mode=b.dataset.personal;
  SS={practice:true,mode:"Kişisel ders",sel:pool,n:pool.length,st:"quiz",q:pool.map(w=>({k:mode==="listen"?"ls":mode==="write"?"write":"tr",w})),qi:0,typed:[],lock:false,si:0,paused:false,el:0};
  paintSes();
@@ -590,7 +607,8 @@ function sub(){
   const [id,t,ic]=view.split(":");
   const PM=MODES.find(x=>x[0]===id);if(PM)return pmSetup(PM);
   if(id==="pdf")return pdfView();
-  if(id==="morning")return personalLesson();
+  if(id==="morning")return personalArchiveView();
+  if(id==="personalday")return personalLesson(t);
   if(id==="morningday")return morningDay(t);
   if(id==="zor")return zorList()+morningHardView();
   if(id==="hikaye")return '<button class="back" data-b="1">‹ Geri</button>'+morningStories.map((s,i)=>morningStory(i)).join("");
@@ -601,7 +619,7 @@ function sub(){
   if(id==="kart")return card();
   if(id==="ogr")return learned();
   if(id==="chat")return chatView();
-  if(id==="profil")return`<button class="back" data-b="1">‹ Geri</button><h3>Profil</h3><div class="card"><b>Ana dil</b><div class="opt">${Object.keys(LN).map(k=>`<button data-nl="${k}" aria-pressed="${k===S.nl}">${FL[k]} ${LN[k]}</button>`).join("")}</div><b>Öğrenilecek dil</b><div class="opt">${Object.keys(LN).map(k=>`<button data-tl="${k}" aria-pressed="${k===S.tl}">${FL[k]} ${LN[k]}</button>`).join("")}</div><p class="info"><span>${pairCount()} kelime bu dil çifti için hazır. Yapay zekâ sohbeti her dil çiftinde çalışır.</span></p><b>Tema</b><div class="opt" id="th"><button data-th="auto">Otomatik</button><button data-th="light">Açık</button><button data-th="dark">Koyu</button></div><b>Günlük pratik hedefi</b><div class="opt">${[5,10,15,20].map(g=>`<button data-g="${g}" aria-pressed="${g==S.goal}">${g} dk</button>`).join("")}</div><b>Uygulama sürümü: 1.1.2</b><div class="opt"><button id="upd">Güncellemeyi kontrol et</button></div></div>`;
+  if(id==="profil")return`<button class="back" data-b="1">‹ Geri</button><h3>Profil</h3><div class="card"><b>Ana dil</b><div class="opt">${Object.keys(LN).map(k=>`<button data-nl="${k}" aria-pressed="${k===S.nl}">${FL[k]} ${LN[k]}</button>`).join("")}</div><b>Öğrenilecek dil</b><div class="opt">${Object.keys(LN).map(k=>`<button data-tl="${k}" aria-pressed="${k===S.tl}">${FL[k]} ${LN[k]}</button>`).join("")}</div><p class="info"><span>${pairCount()} kelime bu dil çifti için hazır. Yapay zekâ sohbeti her dil çiftinde çalışır.</span></p><b>Tema</b><div class="opt" id="th"><button data-th="auto">Otomatik</button><button data-th="light">Açık</button><button data-th="dark">Koyu</button></div><b>Günlük pratik hedefi</b><div class="opt">${[5,10,15,20].map(g=>`<button data-g="${g}" aria-pressed="${g==S.goal}">${g} dk</button>`).join("")}</div><b>Uygulama sürümü: 1.1.3</b><div class="opt"><button id="upd">Güncellemeyi kontrol et</button></div></div>`;
   const msg=id==="gun"?"Bu gün için kayıtlı kelime yok.":id==="hikaye"?"Önce günlük görevleri tamamla.":"Kelimeler eklendiğinde burası çalışacak.";
   return`<button class="back" data-b="1">‹ Geri</button><div class="empty"><span class="ib" style="--h:210">${ic}</span><h3>${t}</h3><p>Henüz kelime eklenmedi. ${msg}</p></div>`;
 }
