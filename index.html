@@ -538,15 +538,44 @@ function morningPlay(){const g=morningGame;if(!g)return;const w=g.queue[0],app=d
 function morningRate(ok){const g=morningGame;if(!g||g.lock)return;const w=g.queue[0];g.lock=true;const s=morningScores();s[g.day]=s[g.day]||{};if(!g.pdf)s[g.day][w[0]]=ok;const hard=morningHard();if(!ok)hard[w[0]]=w;else if(g.mode==="write")delete hard[w[0]];localStorage.setItem("morningHardV1",JSON.stringify(hard));try{localStorage.setItem("morningWordsV2",JSON.stringify(s))}catch(e){}if(ok){g.correct++;morningSpeak(w[0])}else g.wrong++;g.queue.shift();if(!ok&&g.mode!=="card")g.queue.push(w);if(g.mode==="card"){g.lock=false;g.flip=false;g.opts=null;morningPlay();return}const f=document.getElementById("morningFeedback");f.textContent=(ok?"✓ Doğru! ":"Tekrar gelecek: ")+w[0]+" — "+w[1]+". "+(w[2]||"");const b=document.createElement("button");b.textContent="Devam →";b.className="row";b.dataset.morningNext="1";f.after(b)}
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;if(!Object.keys(d).some(k=>k.startsWith("morning")))return;e.stopImmediatePropagation();e.preventDefault();if(d.morningHard){const q=Object.values(morningHard());if(!q.length)return;morningGame={day:0,mode:"write",queue:shuf(q),total:q.length,correct:0,wrong:0,flip:false,lock:false};morningPlay();return}if(d.morningPreview){morningSpeak(d.morningPreview);return}if(d.morningStart){const [day,mode]=d.morningStart.split("|");morningGame={day,mode,queue:shuf(morningItems(day).slice()),correct:0,wrong:0,flip:false,lock:false};morningPlay();if(mode==="listen")morningSpeak(morningGame.queue[0][0]);return}const g=morningGame;if(!g)return;if(d.morningNext){g.lock=false;g.flip=false;g.opts=null;morningPlay();if(g.mode==="listen"&&g.queue.length)morningSpeak(g.queue[0][0]);return}if(g.lock)return;if(d.morningAudio&&g.mode!=="write")morningSpeak(g.queue[0][0]);else if(d.morningFlip){g.flip=!g.flip;morningPlay()}else if(d.morningRate)morningRate(d.morningRate==="yes");else if(d.morningChoice!==undefined)morningRate(d.morningChoice===g.queue[0][1])},true);
 document.addEventListener("submit",e=>{if(e.target.id!=="morningListen")return;e.preventDefault();const g=morningGame;if(!g||g.lock)return;const norm=x=>x.trim().toLowerCase().replace(/’/g,"'");morningRate(norm(new FormData(e.target).get("answer"))===norm(g.queue[0][0]))});
+
+function personalPool(){
+ const seen=new Set(),out=[];
+ for(const c in TW)for(const l of Object.keys(TW[c]))for(const v of TW[c][l]){
+ const k=c+"|"+v[0];if(S.vk[k]&&!seen.has(k)){seen.add(k);out.push({i:v[0],t:v[1],c,l,k})}}
+ return out.sort((a,b)=>(S.hard[b.k]||0)-(S.hard[a.k]||0)||Number(S.ld[b.k]===TD)-Number(S.ld[a.k]===TD));
+}
+function personalLesson(){
+ const pool=personalPool(),today=pool.filter(w=>S.ld[w.k]===TD).length;
+ let h='<button class="back" data-b="1">‹ Geri</button><h3>Kişisel günlük ders · '+esc(S.clv)+'</h3><p>'+esc(TD)+' · '+today+' bugün · '+pool.length+' öğrenilmiş kelime</p>';
+ if(!pool.length)return h+'<div class="card">Henüz kelime öğrenmedin. Öğren bölümünden başla; ilk dersin otomatik oluşacak.</div>';
+ h+='<div class="card"><b>Çalışma planı</b><p>Önce zor kelimeleri, sonra yeni ve eski kelimeleri tekrar et. Her kelimeyi sesli oku, anlamını hatırla ve bir cümlede kullan.</p><button class="row" data-personal="listen">🎧 Dinleme</button><button class="row" data-personal="write">✍️ Yazma sınavı</button><button class="row" data-personal="choice">📝 Çeviri testi</button></div>';
+ for(const w of pool){
+ let note='Anlamını hatırla ve günlük hayatta kullanabileceğin bir cümle kur.';
+ if(w.c==='Fiiller')note='Fiili özneye ve zamana göre çek. Ayrıntılı çekim ve kullanım için fiil dersini aç.';
+ else if(S.tl==='it'&&/^(il |lo |la |l[’']|i |gli |le |un |uno |una )/i.test(w.i))note='Artikeli isimle birlikte öğren. Artikel cinsiyet ve sayıya göre değişir.';
+ else if(w.c==='Sıfatlar'&&S.tl==='it')note='Sıfatın isimle cinsiyet ve sayı uyumunu kontrol et.';
+ h+='<details class="card"><summary><b>'+esc(w.i)+'</b> — '+esc(w.t)+'</summary><p>'+esc(w.c)+' · '+esc(w.l)+'</p><p>'+esc(note)+'</p><button class="ic" data-sp="'+esc(w.i)+'">🔊</button>'+(w.c==='Fiiller'?'<button class="row" data-v="fzv:'+esc(w.i)+':🕐">Fiil anlatımı ve örnekler</button>':'')+'</details>';
+ }return h;
+}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-personal]");if(!b)return;
+ e.preventDefault();e.stopImmediatePropagation();
+ const pool=personalPool();if(!pool.length)return;
+ const mode=b.dataset.personal;
+ SS={practice:true,mode:"Kişisel ders",sel:pool,n:pool.length,st:"quiz",q:pool.map(w=>({k:mode==="listen"?"ls":mode==="write"?"write":"tr",w})),qi:0,typed:[],lock:false,si:0,paused:false,el:0};
+ paintSes();
+},true);
+
 function progress(){
-  return`<h3>Konular</h3><button class="row" data-v="morning:Dersler:📚"><span class="ib" style="--h:210">📚</span><span class="tx"><b>Dersler</b><small>Günlük kelime oyunları</small></span><span class="go">›</span></button><button class="row" data-v="ogr:Öğrendiklerim:✅"><span class="ib" style="--h:150">✅</span><span class="tx"><b>Öğrendiklerim</b><small>${Object.values(S.vk).filter(Boolean).length} kelime</small></span><span class="go">›</span></button><button class="row" data-v="fz:Fiil zamanları:🕐"><span class="ib" style="--h:200">🕐</span><span class="tx"><b>Fiil zamanları</b><small>Şimdiki, geçmiş, gelecek çekimleri</small></span><span class="go">›</span></button><button class="row" data-v="zor:Zor kelimeler:⛰️"><span class="ib" style="--h:25">⛰️</span><span class="tx"><b>Zor kelimeler</b><small>${Object.values(S.hard).filter(x=>x>0).length} kelime</small></span><span class="go">›</span></button>`+TOP.map((t,i)=>{const n=TW[t[0]][S.clv]||[],k=n.filter(v=>S.vk[t[0]+"|"+v[0]]).length;
+  return`<h3>Konular</h3><button class="row" data-v="morning:Dersler:📚"><span class="ib" style="--h:210">📚</span><span class="tx"><b>Dersler</b><small>Öğrendiklerine özel günlük ders</small></span><span class="go">›</span></button><button class="row" data-v="ogr:Öğrendiklerim:✅"><span class="ib" style="--h:150">✅</span><span class="tx"><b>Öğrendiklerim</b><small>${Object.values(S.vk).filter(Boolean).length} kelime</small></span><span class="go">›</span></button><button class="row" data-v="fz:Fiil zamanları:🕐"><span class="ib" style="--h:200">🕐</span><span class="tx"><b>Fiil zamanları</b><small>Şimdiki, geçmiş, gelecek çekimleri</small></span><span class="go">›</span></button><button class="row" data-v="zor:Zor kelimeler:⛰️"><span class="ib" style="--h:25">⛰️</span><span class="tx"><b>Zor kelimeler</b><small>${Object.values(S.hard).filter(x=>x>0).length} kelime</small></span><span class="go">›</span></button>`+TOP.map((t,i)=>{const n=TW[t[0]][S.clv]||[],k=n.filter(v=>S.vk[t[0]+"|"+v[0]]).length;
   return`<button class="row" data-v="konu:${t[0]}:${t[1]}"><span class="ib" style="--h:${t[2]}">${t[1]}</span><span class="tx"><span class="hd"><b>${t[0]}</b><small>${k} / ${n.length}</small></span><div class="prog"><i style="width:${n.length?k/n.length*100:0}%"></i></div></span></button>`}).join("");
 }
 function sub(){
   const [id,t,ic]=view.split(":");
   const PM=MODES.find(x=>x[0]===id);if(PM)return pmSetup(PM);
   if(id==="pdf")return pdfView();
-  if(id==="morning")return morningView();
+  if(id==="morning")return personalLesson();
   if(id==="morningday")return morningDay(t);
   if(id==="zor")return zorList()+morningHardView();
   if(id==="hikaye")return '<button class="back" data-b="1">‹ Geri</button>'+morningStories.map((s,i)=>morningStory(i)).join("");
