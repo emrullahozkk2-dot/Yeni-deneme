@@ -351,21 +351,26 @@ function fzRows(){const q=fsq.trim().toLowerCase(),L=VL[S.clv]||[];return L.filt
 function fzList(){return`<button class="back" data-b="1">‹ Geri</button><h3>Fiil zamanları</h3><div class="lv" role="tablist">${Object.keys(VL).map(l=>`<button data-lv="${l}" role="tab" aria-selected="${l===vl}">${l}<small>${VL[l].length}</small></button>`).join("")}</div><input id="fs" class="srch" placeholder="Fiil ara (örn. andare, gitmek)" value="${esc(fsq)}" autocomplete="off"><div id="fzl">${fzRows()}</div>`}
 const fmtT=n=>Math.floor(n/60)+":"+String(n%60).padStart(2,"0");
 const nzp=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z ]/g,"").trim();
-const learnedPool=src=>wordsOf("*").filter(w=>src==="hard"?S.hard[wkey(w)]>0:S.vk[wkey(w)]&&(src==="all"||S.ld[wkey(w)]===TD));
+const learnedPool=src=>src==="pdf"?pdfPracticePool():wordsOf("*").filter(w=>src==="hard"?S.hard[wkey(w)]>0:S.vk[wkey(w)]&&(src==="all"||S.ld[wkey(w)]===TD));
 function zorList(){
   const L=wordsOf("*").filter(w=>S.hard[wkey(w)]>0).sort((a,b)=>S.hard[wkey(b)]-S.hard[wkey(a)]);
   return`<button class="back" data-b="1">‹ Geri</button><h3>Zor kelimeler</h3>`+(L.length?`<p class="info"><span>${L.length} kelime. Yanlış yaptıkça artar, doğru bildikçe azalır.</span></p>`+L.map(w=>`<div class="row"><span class="tx"><b>${esc(w.i)}</b><small>${esc(w.t)} · ${esc(w.c)}</small></span><button class="ic" data-sp="${esc(w.i)}" aria-label="Dinle">🔊</button><button class="ic" data-hx="${esc(wkey(w))}" aria-label="Listeden çıkar">✕</button></div>`).join("")+`<div class="pbar"><button class="t3 a" data-ses="zor"><span style="flex:1;text-align:center">Zor kelimeleri çalış</span></button></div>`:`<div class="empty"><span class="ib" style="--h:25">⛰️</span><p>Henüz zor kelimen yok. Yanlış yaptığın kelimeler burada toplanır.</p></div>`);
 }
+function pdfPracticeRows(){if(!itPair())return [];return Object.entries(pcStore()).filter(([id])=>!S.pdfPracticeBook||id===S.pdfPracticeBook).flatMap(([id,b])=>(b.rows||[]).filter(w=>w.i&&w.t).map(w=>({...w,id})))}
+function pdfPracticePool(){return uniq(pdfPracticeRows().filter(w=>!S.pdfPracticeCat||S.pdfPracticeCat==="@hard"?(!S.pdfPracticeCat||S.hard[wkey(w)]>0):w.c===S.pdfPracticeCat),w=>w.c+"|"+pcNorm(w.i))}
+function pdfPracticeOptions(){const books=Object.entries(pcStore()),rows=pdfPracticeRows(),cats=[...new Set(rows.map(w=>w.c))];return '<div class="card"><b>PDF kitabı</b><div class="opt"><button data-pdf-pr-book="*" aria-pressed="'+!S.pdfPracticeBook+'">Tüm kitaplar</button>'+books.map(([id,b])=>'<button data-pdf-pr-book="'+esc(id)+'" aria-pressed="'+(S.pdfPracticeBook===id)+'">'+esc(b.name)+'</button>').join("")+'</div><b>Kategori</b><button class="row" data-pdf-pr-cat="*" aria-pressed="'+!S.pdfPracticeCat+'">Tüm PDF kelimeleri · '+rows.length+'</button>'+cats.map(c=>'<button class="row" data-pdf-pr-cat="'+esc(c)+'" aria-pressed="'+(S.pdfPracticeCat===c)+'">'+esc(c)+' · '+rows.filter(w=>w.c===c).length+(S.pdfPracticeCat===c?' ✓':'')+'</button>').join("")+'<button class="row" data-pdf-pr-cat="@hard" aria-pressed="'+(S.pdfPracticeCat==="@hard")+'">Zor PDF kelimeleri · '+rows.filter(w=>S.hard[wkey(w)]>0).length+'</button><details><summary>Seçilen kelimeleri göster</summary>'+pdfPracticePool().map(w=>'<p>'+esc(w.i)+' — '+esc(w.t)+'</p>').join("")+'</details></div>'}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-pdf-pr-book],[data-pdf-pr-cat]");if(!b)return;e.stopImmediatePropagation();if(b.hasAttribute("data-pdf-pr-book")){S.pdfPracticeBook=b.dataset.pdfPrBook==="*"?"":b.dataset.pdfPrBook;S.pdfPracticeCat=""}else S.pdfPracticeCat=b.dataset.pdfPrCat==="*"?"":b.dataset.pdfPrCat;save();render()},true);
 function pmSetup(m){
-  const src=S.psrc||"today",pool=learnedPool(src),max=Math.min(15,pool.length);S.pn=Math.max(1,Math.min(S.pn||10,max||1));
+  const src=S.psrc||"today",pool=learnedPool(src),max=Math.min(src==="pdf"?100:15,pool.length);S.pn=Math.max(1,Math.min(S.pn||10,max||1));
   return`<button class="back" data-b="1">✕ Kapat</button><div class="empty"><span class="ib" style="--h:${m[2]}">${m[1]}</span><h3>${m[0]}</h3><p>Pratik yapmanız gereken kelimeler aşağıdaki tercihlerinize göre otomatik seçilecektir.</p></div>
-  <div class="opt"><button data-psrc="today" aria-pressed="${src==="today"}">Bugün öğrendiklerim</button><button data-psrc="all" aria-pressed="${src==="all"}">Tüm öğrendiklerim</button><button data-psrc="hard" aria-pressed="${src==="hard"}">Zor kelimeler</button></div>`
-  +(max?`<b>Kelime sayısı <span id="pn">${S.pn}/${max}</span></b><input type="range" id="prng" min="1" max="${max}" value="${S.pn}" style="width:100%;margin:14px 0"><p class="info"><span>${pool.length} uygun kelime</span></p>`:`<p class="info"><span>${src==="today"?"Bugün henüz kelime öğrenmedin. Öğren sekmesinden yeni kelime öğren ya da Tüm öğrendiklerim seç.":src==="hard"?"Zor kelimen yok. Harika!":"Henüz öğrenilmiş kelime yok."}</span></p>`)
+  <div class="opt"><button data-psrc="today" aria-pressed="${src==="today"}">Bugün öğrendiklerim</button><button data-psrc="all" aria-pressed="${src==="all"}">Tüm öğrendiklerim</button><button data-psrc="hard" aria-pressed="${src==="hard"}">Zor kelimeler</button>${itPair()?`<button data-psrc="pdf" aria-pressed="${src==="pdf"}">📚 PDF içerikleri</button>`:""}</div>`
+  +(src==="pdf"?pdfPracticeOptions():"")
+  +(max?`<b>Kelime sayısı <span id="pn">${S.pn}/${max}</span></b><input type="range" id="prng" min="1" max="${max}" value="${S.pn}" style="width:100%;margin:14px 0"><p class="info"><span>${pool.length} uygun kelime</span></p>`:`<p class="info"><span>${src==="today"?"Bugün henüz kelime öğrenmedin. Öğren sekmesinden yeni kelime öğren ya da Tüm öğrendiklerim seç.":src==="hard"?"Zor kelimen yok. Harika!":src==="pdf"?"Bu seçimde PDF kelimesi yok. PDF kitabını açıp içeriğini tara veya başka kategori seç.":"Henüz öğrenilmiş kelime yok."}</span></p>`)
   +`<div class="pbar"><button class="t3 a" data-pm="${m[0]}" ${max?"":"disabled"}><span style="flex:1;text-align:center">Başla</span></button></div>`;
 }
 function startPm(name){
   const pool=shuf(learnedPool(S.psrc||"today")).slice(0,S.pn||10);if(!pool.length)return;
-  SS={practice:true,mode:name,sel:pool,n:pool.length,st:"quiz",q:[],qi:0,typed:[],lock:false,si:0,paused:false,el:0};
+  SS={practice:true,pdfPractice:S.psrc==="pdf",mode:name,sel:pool,n:pool.length,st:"quiz",q:[],qi:0,typed:[],lock:false,si:0,paused:false,el:0};
   if(name==="Meditasyon"||name==="Slayt Gösterisi"){SS.st=name==="Meditasyon"?"med":"slide";if(SS.st==="med")startAmb();medStep();return}
   const lng=w=>w.i.replace(/ /g,"").length>14,pc=w=>EM[w.i]&&distr(w,1,true).length>0;
   const kind={"Dinleme":w=>pc(w)?"pic":"ls","Telaffuz":()=>"say","Ses Kayıt":()=>"rec","Yazma":w=>lng(w)?"it":"write","Görsel Testi":w=>EM[w.i]?(pc(w)&&Math.random()<.5?"pic":"it"):"tr","Çeviri Testi":()=>"tr","Ters Çeviri":()=>"rv"}[name];
@@ -509,7 +514,7 @@ function learn(){
 }
 function practice(){
   const tot=Object.values(S.secs).reduce((a,b)=>a+b,0),g=S.goal*60;
-  return`<h3>Pratik yap</h3><p class="info"><span>Bugün ${learnedPool("today").length} kelime öğrendin. Modlar öğrendiğin kelimelerle çalışır.</span></p>`+MODES.map(m=>`<button class="row" data-v="${m[0]}:${m[0]}:${m[1]}"><span class="ib" style="--h:${m[2]}">${m[1]}</span><span class="tx"><b>${m[0]}</b><small>⏱ ${S.secs[m[0]]||0} sn</small></span><span class="go">›</span></button>`).join("");
+  return`<h3>Pratik yap</h3><p class="info"><span>Bugün ${learnedPool("today").length} kelime öğrendin. Modlar öğrendiğin kelimelerle veya PDF içerikleriyle çalışır.</span></p>`+MODES.map(m=>`<button class="row" data-v="${m[0]}:${m[0]}:${m[1]}"><span class="ib" style="--h:${m[2]}">${m[1]}</span><span class="tx"><b>${m[0]}</b><small>⏱ ${S.secs[m[0]]||0} sn</small></span><span class="go">›</span></button>`).join("");
 }
 const SC=[["Serbest sohbet","💬","Aklına gelen her şeyi konuş"],["Kafede sipariş","☕","Barista ile konuş"],["Doktorda","🩺","Şikayetini anlat"],["İş görüşmesi","💼","Mülakat provası"],["Tamirhanede","🔧","Araba sorununu anlat"],["Kiralık ev","🏠","Ev sahibiyle konuş"],["Alışverişte","🛍️","Fiyat sor, pazarlık yap"],["Kendini tanıt","🙋","İlk tanışma sohbeti"]];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -785,7 +790,7 @@ function beginSes(){
   s.pool=P.slice(0,80);if(!s.pool.length){s.st="none";return paintSes()}
   s.st="pick";paintSes();
 }
-function distr(w,n,em){const ok=v=>v.i!==w.i&&v.t!==w.t&&(!em||EM[v.i]);let C=wordsOf(SS?.t?.startsWith("PDF · ")?SS.t:w.c).filter(ok);if(C.length<n&&!SS?.t?.startsWith("PDF · "))C=C.concat(wordsOf("*").filter(ok));return uniq(shuf(C),"t").slice(0,n)}
+function distr(w,n,em){const ok=v=>v.i!==w.i&&v.t!==w.t&&(!em||EM[v.i]);let C=(SS?.pdfPractice?pdfPracticePool():wordsOf(SS?.t?.startsWith("PDF · ")?SS.t:w.c)).filter(ok);if(C.length<n&&!SS?.t?.startsWith("PDF · "))C=C.concat(wordsOf("*").filter(ok));return uniq(shuf(C),"t").slice(0,n)}
 function buildQuiz(){
   const s=SS,W=s.sel;
   const g2=shuf(W).map(w=>{const d=EM[w.i]?distr(w,1,true):[];return d.length?{k:"pic",w,o:shuf([w,d[0]])}:{k:"it",w}});
