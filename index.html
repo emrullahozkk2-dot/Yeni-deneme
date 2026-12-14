@@ -359,7 +359,7 @@ function zorList(){
   return`<button class="back" data-b="1">‹ Geri</button><h3>Zor kelimeler</h3>`+(L.length?`<p class="info"><span>${L.length} kelime. Yanlış yaptıkça artar, doğru bildikçe azalır.</span></p>`+L.map(w=>`<div class="row"><span class="tx"><b>${esc(w.i)}</b><small>${esc(w.t)} · ${esc(w.c)}</small></span><button class="ic" data-sp="${esc(w.i)}" aria-label="Dinle">🔊</button><button class="ic" data-hx="${esc(wkey(w))}" aria-label="Listeden çıkar">✕</button></div>`).join("")+`<div class="pbar"><button class="t3 a" data-ses="zor"><span style="flex:1;text-align:center">Zor kelimeleri çalış</span></button></div>`:`<div class="empty"><span class="ib" style="--h:25">⛰️</span><p>Henüz zor kelimen yok. Yanlış yaptığın kelimeler burada toplanır.</p></div>`);
 }
 function pdfPracticeRows(){if(!itPair())return [];return Object.entries(pcStore()).filter(([id])=>!S.pdfPracticeBook||id===S.pdfPracticeBook).flatMap(([id,b])=>(b.rows||[]).filter(w=>w.i&&w.t).map(w=>({...w,id})))}
-function pdfPracticePool(){return uniq(pdfPracticeRows().filter(w=>!S.pdfPracticeCat||S.pdfPracticeCat==="@hard"?(!S.pdfPracticeCat||S.hard[wkey(w)]>0):w.c===S.pdfPracticeCat),w=>w.c+"|"+pcNorm(w.i))}
+function pdfPracticePool(){return pdfPracticeRows().filter(w=>!S.pdfPracticeCat||S.pdfPracticeCat==="@hard"?(!S.pdfPracticeCat||S.hard[wkey(w)]>0):w.c===S.pdfPracticeCat).filter((w,i,arr)=>arr.findIndex(v=>v.c===w.c&&pcNorm(v.i)===pcNorm(w.i))===i)}
 function pdfPracticeOptions(){
  const books=Object.entries(pcStore()),rows=pdfPracticeRows(),cats=[...new Set(rows.map(w=>w.c))],pool=pdfPracticePool();
  const meta=c=>{const x=c.toLocaleLowerCase("tr");return /fiil/.test(x)?["🏃",145]:/insan|kişi|aile/.test(x)?["👥",200]:/sıfat|renk/.test(x)?["🎨",285]:/edat|bağlaç/.test(x)?["🔗",35]:/ifade|cümle/.test(x)?["💬",175]:/isim/.test(x)?["📦",215]:["📚",230]};
@@ -367,15 +367,17 @@ function pdfPracticeOptions(){
  return '<section class="pp-panel"><div class="pp-hero"><span class="pp-icon" style="--h:265">📚</span><div><b>PDF çalışma alanı</b><small>Kendi kitabından öğren, tekrar et.</small></div><strong>'+pool.length+'</strong></div><h4>1 · Kitabını seç</h4><div class="pp-grid">'+tile("*","Tüm kitaplar",Object.values(pcStore()).reduce((n,b)=>n+(b.rows||[]).length,0),"📚",220,!S.pdfPracticeBook,"data-pdf-pr-book")+books.map(([id,b])=>tile(id,b.name,(b.rows||[]).length,"📘",205,S.pdfPracticeBook===id,"data-pdf-pr-book")).join("")+'</div><h4>2 · Kategorini seç</h4><div class="pp-grid">'+tile("*","Tüm kelimeler",rows.length,"✨",220,!S.pdfPracticeCat,"data-pdf-pr-cat")+cats.map(c=>{const [icon,hue]=meta(c);return tile(c,c,rows.filter(w=>w.c===c).length,icon,hue,S.pdfPracticeCat===c,"data-pdf-pr-cat")}).join("")+tile("@hard","Zor kelimeler",rows.filter(w=>S.hard[wkey(w)]>0).length,"⭐",35,S.pdfPracticeCat==="@hard","data-pdf-pr-cat")+'</div><details class="pp-preview"><summary>Kelime listesi <span>'+pool.length+' kelime</span></summary>'+pool.map(w=>'<div class="pp-word"><div><b>'+esc(w.i)+'</b><small>'+esc(w.t)+'</small></div><button class="ic" data-sp="'+esc(w.i)+'" aria-label="Dinle">🔊</button></div>').join("")+'</details></section>'
 }
 
-document.addEventListener("click",e=>{const b=e.target.closest("[data-pdf-pr-book],[data-pdf-pr-cat]");if(!b)return;e.stopImmediatePropagation();if(b.hasAttribute("data-pdf-pr-book")){S.pdfPracticeBook=b.dataset.pdfPrBook==="*"?"":b.dataset.pdfPrBook;S.pdfPracticeCat=""}else S.pdfPracticeCat=b.dataset.pdfPrCat==="*"?"":b.dataset.pdfPrCat;save();render()},true);
+document.addEventListener("click",e=>{const b=e.target.closest("[data-pdf-pr-book],[data-pdf-pr-cat]");if(!b)return;e.stopImmediatePropagation();if(b.hasAttribute("data-pdf-pr-book")){S.pdfPracticeBook=b.dataset.pdfPrBook==="*"?"":b.dataset.pdfPrBook;S.pdfPracticeCat=""}else S.pdfPracticeCat=b.dataset.pdfPrCat==="*"?"":b.dataset.pdfPrCat;S.pn=Math.min(10,pdfPracticePool().length)||1;save();render()},true);
 function pmSetup(m){
-  const src=S.psrc||"today",pool=learnedPool(src),max=Math.min(src==="pdf"?100:15,pool.length);S.pn=Math.max(1,Math.min(S.pn||10,max||1));
+  const src=S.psrc||"today",pool=learnedPool(src),max=Math.min(src==="pdf"?pool.length:15,pool.length);S.pn=Math.max(1,Math.min(S.pn||10,max||1));
   return`<button class="back" data-b="1">✕ Kapat</button><div class="empty"><span class="ib" style="--h:${m[2]}">${m[1]}</span><h3>${m[0]}</h3><p>Pratik yapmanız gereken kelimeler aşağıdaki tercihlerinize göre otomatik seçilecektir.</p></div>
   <div class="opt"><button data-psrc="today" aria-pressed="${src==="today"}">Bugün öğrendiklerim</button><button data-psrc="all" aria-pressed="${src==="all"}">Tüm öğrendiklerim</button><button data-psrc="hard" aria-pressed="${src==="hard"}">Zor kelimeler</button>${itPair()?`<button data-psrc="pdf" aria-pressed="${src==="pdf"}">📚 PDF içerikleri</button>`:""}</div>`
-  +(src==="pdf"?pdfPracticeOptions():"")
-  +(max?`<b>Kelime sayısı <span id="pn">${S.pn}/${max}</span></b><input type="range" id="prng" min="1" max="${max}" value="${S.pn}" style="width:100%;margin:14px 0"><p class="info"><span>${pool.length} uygun kelime</span></p>`:`<p class="info"><span>${src==="today"?"Bugün henüz kelime öğrenmedin. Öğren sekmesinden yeni kelime öğren ya da Tüm öğrendiklerim seç.":src==="hard"?"Zor kelimen yok. Harika!":src==="pdf"?"Bu seçimde PDF kelimesi yok. PDF kitabını açıp içeriğini tara veya başka kategori seç.":"Henüz öğrenilmiş kelime yok."}</span></p>`)
-  +`<div class="pbar"><button class="t3 a" data-pm="${m[0]}" ${max?"":"disabled"}><span style="flex:1;text-align:center">Başla</span></button></div>`;
+  +(src==="pdf"?pdfPracticeOptions()+`<div style="height:150px"></div>`:"")
+  +`<div class="pbar" style="background:var(--sf);padding:12px;border:1px solid var(--ln);border-radius:18px">`
+  +(max?`<b>Kelime sayısı <span id="pn">${S.pn}/${max}</span></b><input type="range" id="prng" min="1" max="${max}" value="${S.pn}" style="width:100%;margin:8px 0"><div class="opt" style="margin:0 0 8px">${[5,10,20,max].filter((n,i,a)=>n<=max&&a.indexOf(n)===i).map(n=>`<button data-pcount="${n}">${n===max?"Tümü":n}</button>`).join("")}</div>`:`<p class="info"><span>${src==="today"?"Bugün henüz kelime öğrenmedin. Öğren sekmesinden yeni kelime öğren ya da Tüm öğrendiklerim seç.":src==="hard"?"Zor kelimen yok. Harika!":src==="pdf"?"Bu seçimde PDF kelimesi yok. PDF kitabını açıp içeriğini tara veya başka kategori seç.":"Henüz öğrenilmiş kelime yok."}</span></p>`)
+  +`<button class="t3 a" data-pm="${m[0]}" ${max?"":"disabled"}><span id="pstart" style="flex:1;text-align:center">Başla${max?" · "+S.pn+" kelime":""}</span></button></div>`;
 }
+document.addEventListener("click",e=>{const b=e.target.closest("[data-pcount]");if(!b)return;const r=document.getElementById("prng");if(r){r.value=b.dataset.pcount;r.dispatchEvent(new Event("input",{bubbles:true}))}},true);
 function startPm(name){
   const pool=shuf(learnedPool(S.psrc||"today")).slice(0,S.pn||10);if(!pool.length)return;
   SS={practice:true,pdfPractice:S.psrc==="pdf",mode:name,sel:pool,n:pool.length,st:"quiz",q:[],qi:0,typed:[],lock:false,si:0,paused:false,el:0};
@@ -389,19 +391,26 @@ function startPm(name){
 function medStep(){
   const s=SS;if(!s||(s.st!=="med"&&s.st!=="slide"))return;
   if(s.paused){s.tm=setTimeout(medStep,500);return}
-  const w=s.sel[s.si];s.flip=false;paintSes();speak(w.i);
+  const w=s.sel[s.si];s.flip=false;paintSes();if(s.st==="med")medSpeak(w.i);else speak(w.i);
   s.tm2=setTimeout(()=>{if(SS===s&&!s.paused){s.flip=true;paintSes()}},s.st==="med"?0:2200);
   s.tm=setTimeout(()=>{if(SS!==s)return;s.si=(s.si+1)%s.sel.length;medStep()},s.st==="med"?7000:5200);
 }
-let AC=null,AI=0,REC=null;
-function startAmb(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const n=AC.sampleRate*2,bf=AC.createBuffer(1,n,AC.sampleRate),d=bf.getChannelData(0);let l=0;for(let i=0;i<n;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.5}const sr=AC.createBufferSource();sr.buffer=bf;sr.loop=true;const f=AC.createBiquadFilter();f.type="lowpass";f.frequency.value=500;const g=AC.createGain();g.gain.value=.3;sr.connect(f);f.connect(g);g.connect(AC.destination);sr.start();AC.sr=sr;AI=setInterval(()=>{g.gain.value=.22+.12*Math.sin(Date.now()/2500)},200)}catch(e){}}
-function stopAmb(){try{clearInterval(AI);if(AC&&AC.sr){AC.sr.stop();AC.sr=null}}catch(e){}}
+let AC=null,AI=0,REC=null,ambMaster=null,ambNodes=[],ambMode="mix",ambVolume=.22,ambDuck=false;
+function ambLevel(){if(AC&&ambMaster)ambMaster.gain.setTargetAtTime(SS?.paused?0:ambVolume*(ambDuck?.18:1),AC.currentTime,.18)}
+function medSpeak(t){try{const u=linguaVoice(t,.85);speechSynthesis.cancel();ambDuck=true;ambLevel();u.onstart=()=>{ambDuck=true;ambLevel()};u.onend=u.onerror=()=>{ambDuck=false;ambLevel()};speechSynthesis.speak(u)}catch(e){ambDuck=false;ambLevel()}}
+function startAmb(){stopAmb();try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume().catch(()=>{});ambMaster=AC.createGain();ambMaster.gain.value=0;ambMaster.connect(AC.destination);ambLevel();
+if(ambMode!=="piano"){const n=AC.sampleRate*5,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<n;i++){l=.97*l+.03*(Math.random()*2-1);d[i]=l*(.65+.25*Math.sin(i/AC.sampleRate*2*Math.PI/5))}const src=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();src.buffer=b;src.loop=true;f.type="lowpass";f.frequency.value=ambMode==="rain"?1800:750;g.gain.value=.65;src.connect(f);f.connect(g);g.connect(ambMaster);src.start();ambNodes.push(src,f,g)}
+if(ambMode==="mix"||ambMode==="piano"){let k=0;const chords=[[48,55,60,64,67],[45,52,57,60,64],[41,48,53,57,60],[43,50,55,59,62]],pattern=[0,2,3,4,2,1,3,2];const note=()=>{if(!ambMaster||SS?.paused)return;const midi=chords[Math.floor(k/8)%4][pattern[k++%8]],t=AC.currentTime;for(const [mul,amp] of [[1,.22],[2,.035],[3,.012]]){const o=AC.createOscillator(),g=AC.createGain();o.type="sine";o.frequency.value=440*2**((midi-69)/12)*mul;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(amp,t+.025);g.gain.exponentialRampToValueAtTime(.0001,t+2.6);o.connect(g);g.connect(ambMaster);o.start(t);o.stop(t+2.7);o.onended=()=>{o.disconnect();g.disconnect()}}};note();AI=setInterval(note,850)}
+}catch(e){}}
+function stopAmb(){clearInterval(AI);AI=0;for(const n of ambNodes){try{n.stop()}catch(e){}try{n.disconnect()}catch(e){}}ambNodes=[];if(ambMaster){try{ambMaster.disconnect()}catch(e){}ambMaster=null}ambDuck=false}
+document.addEventListener("change",e=>{if(e.target.id==="ambmode"){ambMode=e.target.value;startAmb()}});
+document.addEventListener("input",e=>{if(e.target.id==="ambvol"){ambVolume=Number(e.target.value)/100;ambLevel()}});
 async function recToggle(it){
   if(REC&&REC.state==="recording"){REC.stop();return}
   try{const st=await navigator.mediaDevices.getUserMedia({audio:true}),ch=[];REC=new MediaRecorder(st);REC.ondataavailable=e=>ch.push(e.data);REC.onstop=()=>{st.getTracks().forEach(t=>t.stop());it.url=URL.createObjectURL(new Blob(ch));paintSes()};REC.start();paintSes()}catch(e){it.err="Mikrofon bu görünümde kullanılamıyor.";paintSes()}
 }
 setInterval(()=>{if(SS&&SS.practice&&!document.hidden&&!SS.paused){S.secs[SS.mode]=(S.secs[SS.mode]||0)+1;SS.el=(SS.el||0)+1;if(S.secs[SS.mode]%10===0)save();const t=document.getElementById("mtm");if(t)t.textContent=fmtT(SS.el)}},1000);
-document.addEventListener("input",e=>{if(e.target.id==="prng"){S.pn=+e.target.value;const m=document.getElementById("pn");if(m)m.textContent=S.pn+"/"+e.target.max;save()}else if(e.target.id==="fs"){fsq=e.target.value;const l=document.getElementById("fzl");if(l)l.innerHTML=fzRows()}});
+document.addEventListener("input",e=>{if(e.target.id==="prng"){S.pn=+e.target.value;const m=document.getElementById("pn");if(m)m.textContent=S.pn+"/"+e.target.max;const b=document.getElementById("pstart");if(b)b.textContent="Başla · "+S.pn+" kelime";save()}else if(e.target.id==="fs"){fsq=e.target.value;const l=document.getElementById("fzl");if(l)l.innerHTML=fzRows()}});
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const mk=t=>{if(t.startsWith("PDF · "))return pcWords(t).filter(w=>!S.vk[wkey(w)]).map(w=>[w.i,w.t,w.l]);const lv=[S.clv];return lv.flatMap(l=>TW[t][l].map(v=>[v[0],v[1],l])).filter(v=>!S.vk[t+"|"+v[0]])};
 let P={t:"",d:[],i:0,fl:false,ok:0,no:0};
@@ -823,7 +832,7 @@ function paintSes(){
     h=hd(Math.round(s.si/s.sel.length*100),`${s.si+1}/${s.sel.length}`)+`<button class="sc" data-sa="flip" aria-label="Kartı çevir">${s.flip?`<div class="yl"><div class="w1">${esc(w.t)}</div></div><div class="w1">${esc(w.i)}</div>`:`<div class="w1">${esc(w.i)}</div>`}</button><button type="button" class="row" data-sa="say" aria-label="Tekrar dinle" style="justify-content:center;gap:8px"><span aria-hidden="true">🔊</span><b>Tekrar dinle</b></button><div style="height:12px"></div>`+btn("b","Anladım","got");
   }else if(s.st==="med"){
     const w=s.sel[s.si];el.className="ses med";
-    h=`<div class="sh"><button class="sx" data-sa="close" aria-label="Kapat">←</button><b style="flex:1">Meditasyon</b><span class="spc">${s.si+1}/${s.sel.length}</span></div><div class="mw"><div class="w1 y">${esc(w.i)}</div><hr class="ml"><div class="w1 p">${esc(w.t)}</div></div><div class="amb"><small>Arka plan sesi</small><b>Rahatlama</b></div><div class="ctl"><span>⏱ <b id="mtm">${fmtT(s.el||0)}</b></span><button class="ic big2" style="margin-left:auto" data-sa="pause" aria-label="Duraklat">${s.paused?"▶":"⏸"}</button><button class="ic big2" data-sa="close" aria-label="Durdur">⏹</button></div>`;
+    h=`<div class="sh"><button class="sx" data-sa="close" aria-label="Kapat">←</button><b style="flex:1">Meditasyon</b><span class="spc">${s.si+1}/${s.sel.length}</span></div><div class="mw"><div class="w1 y">${esc(w.i)}</div><hr class="ml"><div class="w1 p">${esc(w.t)}</div></div><div class="amb"><small>Arka plan sesi</small><select id="ambmode" aria-label="Arka plan sesi" style="max-width:100%;color:inherit;background:transparent">${[["mix","Piyano + su"],["piano","Romantik piyano"],["water","Akan su"],["rain","Hafif yağmur"]].map(([v,l])=>`<option value="${v}" ${ambMode===v?"selected":""}>${l}</option>`).join("")}</select><label style="display:block">Müzik sesi <input id="ambvol" type="range" min="0" max="60" value="${Math.round(ambVolume*100)}"></label></div><div class="ctl"><span>⏱ <b id="mtm">${fmtT(s.el||0)}</b></span><button class="ic big2" style="margin-left:auto" data-sa="pause" aria-label="Duraklat">${s.paused?"▶":"⏸"}</button><button class="ic big2" data-sa="close" aria-label="Durdur">⏹</button></div>`;
   }else if(s.st==="slide"){
     const w=s.sel[s.si];
     h=hd(Math.round(s.si/s.sel.length*100),`${s.si+1}/${s.sel.length}`)+`<div class="sc">${s.flip?`<div class="yl"><div class="w1">${esc(w.t)}</div></div><div class="w1">${esc(w.i)}</div>`:`${art(w,"",w.c)}<div class="w1">${esc(w.i)}</div>`}</div><div class="ctl2"><button class="ic" data-sa="sprev" aria-label="Önceki">‹</button><button class="ic big2" data-sa="pause" aria-label="Duraklat">${s.paused?"▶":"⏸"}</button><button class="ic" data-sa="snext" aria-label="Sonraki">›</button></div>`;
@@ -873,7 +882,7 @@ function sesAct(d){
   if(a==="auto"){for(let i=s.pi;i<s.pool.length&&s.sel.length<s.n;i++){const w=s.pool[i];if(!S.vk[wkey(w)]&&!s.sel.includes(w))s.sel.push(w)}return s.sel.length?study():end()}
   if(a==="flip"){s.flip=!s.flip;paintSes();if(s.flip)speak(s.sel[s.si].i);return}
   if(a==="got"){s.si++;s.flip=false;if(s.si>=s.sel.length)return buildQuiz();paintSes();return}
-  if(a==="pause"){s.paused=!s.paused;return paintSes()}
+  if(a==="pause"){s.paused=!s.paused;if(s.st==="med"){if(s.paused)try{speechSynthesis.cancel()}catch(e){}ambLevel()}return paintSes()}
   if(a==="sprev"||a==="snext"){clearTimeout(s.tm);clearTimeout(s.tm2);s.si=(s.si+(a==="snext"?1:-1)+s.sel.length)%s.sel.length;return medStep()}
   const it=s.q[s.qi];
   if(a==="say"){const w=s.st==="pick"?s.pool[s.pi]:s.st==="study"?s.sel[s.si]:it?.w||s.sel[s.si];if(w)speak(w.i);return}
